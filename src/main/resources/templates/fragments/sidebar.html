@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<aside th:fragment="sidebar" class="bg-light border-end p-3 h-100">
+    <div class="list-group">
+        <a th:href="@{/dashboard}" class="list-group-item list-group-item-action">
+            <i class="bi bi-speedometer2"></i> Dashboard
+        </a>
+        <a th:if="${#authorization.expression('hasRole(''ADMIN'')')}"
+           th:href="@{/identity/users}"
+           class="list-group-item list-group-item-action">
+            <i class="bi bi-people"></i> Users
+        </a>
+        <a th:href="@{/identity/profile}" class="list-group-item list-group-item-action">
+            <i class="bi bi-person"></i> My Profile
+        </a>
+        <a th:href="@{/identity/profile/password}" class="list-group-item list-group-item-action">
+            <i class="bi bi-key"></i> Change Password
+        </a>
+    </div>
+</aside>
+</body>
+</html>

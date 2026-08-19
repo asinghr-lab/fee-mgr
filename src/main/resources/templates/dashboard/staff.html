@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{fragments/layout}">
+
+<head>
+    <title>Staff Dashboard</title>
+</head>
+
+<body>
+
+<div layout:fragment="content">
+
+                <h2 class="mb-4">
+                    <i class="bi bi-speedometer2"></i>
+                    Staff Dashboard
+                </h2>
+
+                <div class="row g-3">
+
+                    <div class="col-md-4">
+
+                        <div class="card shadow-sm">
+
+                            <div class="card-body">
+
+                                <h6 class="text-muted">
+                                    Today's Collection
+                                </h6>
+
+                                <h3>₹ 0.00</h3>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-4">
+
+                        <div class="card shadow-sm">
+
+                            <div class="card-body">
+
+                                <h6 class="text-muted">
+                                    Current Month
+                                </h6>
+
+                                <h3>₹ 0.00</h3>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-4">
+
+                        <div class="card shadow-sm">
+
+                            <div class="card-body">
+
+                                <h6 class="text-muted">
+                                    Last Month
+                                </h6>
+
+                                <h3>₹ 0.00</h3>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="card shadow-sm mt-4">
+
+                    <div class="card-header">
+                        Recent Payments
+                    </div>
+
+                    <div class="card-body">
+
+                        <p class="text-muted">
+                            Payment functionality will be
+                            introduced in Phase 4.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+</div>
+
+</body>
+</html>

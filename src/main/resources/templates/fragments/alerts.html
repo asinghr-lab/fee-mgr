@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="alerts">
+    <div th:if="${param.created}" class="alert alert-success">
+        <i class="bi bi-check-circle"></i> User created successfully.
+    </div>
+    <div th:if="${param.updated}" class="alert alert-success">
+        <i class="bi bi-check-circle"></i> Profile updated successfully.
+    </div>
+    <div th:if="${param.passwordChanged}" class="alert alert-success">
+        <i class="bi bi-check-circle"></i> Password changed successfully.
+    </div>
+    <div th:if="${param.logout}" class="alert alert-info">
+        <i class="bi bi-info-circle"></i> You have been logged out.
+    </div>
+</div>
+</body>
+</html>

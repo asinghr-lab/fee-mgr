@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{fragments/layout}">
+
+<head>
+    <title>My Profile</title>
+</head>
+
+<body>
+
+<div layout:fragment="content">
+
+    <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+                <div class="d-flex justify-content-between mb-3">
+
+                    <h2>
+                        <i class="bi bi-person-circle"></i>
+                        My Profile
+                    </h2>
+
+                    <a th:href="@{/identity/profile/edit}"
+                       class="btn btn-primary">
+
+                        <i class="bi bi-pencil"></i>
+                        Edit Profile
+
+                    </a>
+
+                </div>
+
+                <div class="card shadow-sm">
+
+                    <div class="card-body">
+
+                        <div class="row">
+
+                            <div class="col-md-6 mb-3">
+
+                                <strong>Username</strong>
+
+                                <div th:text="${profile.user.username}">
+                                    admin
+                                </div>
+
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+
+                                <strong>First Name</strong>
+
+                                <div th:text="${profile.firstName}">
+                                </div>
+
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+
+                                <strong>Last Name</strong>
+
+                                <div th:text="${profile.lastName}">
+                                </div>
+
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+
+                                <strong>Mobile Number</strong>
+
+                                <div th:text="${profile.mobileNumber}">
+                                </div>
+
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+
+                                <strong>Father's Name</strong>
+
+                                <div th:text="${profile.fatherName}">
+                                </div>
+
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+
+                                <strong>Mother's Name</strong>
+
+                                <div th:text="${profile.motherName}">
+                                </div>
+
+                            </div>
+
+                            <div class="col-md-12">
+
+                                <strong>Address</strong>
+
+                                <div th:text="${profile.addressLine1}">
+                                </div>
+
+                                <div th:text="${profile.addressLine2}">
+                                </div>
+
+                                <div>
+                                    <span th:text="${profile.city}"></span>,
+                                    <span th:text="${profile.state}"></span>
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+</div>
+
+</body>
+</html>
