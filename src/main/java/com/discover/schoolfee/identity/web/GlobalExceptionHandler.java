@@ -35,6 +35,7 @@ public class GlobalExceptionHandler {
                         ex.getMessage()));
     }
 
+
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<?> illegalArgument(
             IllegalArgumentException ex) {

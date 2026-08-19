@@ -44,6 +44,11 @@ public class SecurityConfig {
                     .authenticated()
 
                 .requestMatchers(
+                        "/school/**",
+                        "/api/school/**")
+                    .hasAnyRole("ADMIN", "STAFF")
+
+                .requestMatchers(
                         "/dashboard/admin/**")
                     .hasRole("ADMIN")
 
@@ -85,7 +90,8 @@ public class SecurityConfig {
          */
         http.csrf(csrf ->
                 csrf.ignoringRequestMatchers(
-                        "/h2-console/**"));
+                        "/h2-console/**",
+                        "/api/**"));
 
         return http.build();
     }
