@@ -1,6 +1,6 @@
 package com.discover.schoolfee.identity.web;
 
-import com.discover.schoolfee.identity.api.CreateUserRequest;
+import com.discover.schoolfee.identity.dto.CreateUserRequest;
 import com.discover.schoolfee.identity.application.UserApplicationService;
 import com.discover.schoolfee.identity.domain.RoleName;
 
@@ -12,7 +12,7 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 
 @Controller
-@RequestMapping("/identity/users")
+@RequestMapping("/ui/identity/users")
 public class UserWebController {
 
     private final UserApplicationService service;
@@ -73,7 +73,7 @@ public class UserWebController {
 
         service.createUser(request);
 
-        return "redirect:/identity/users?created";
+        return "redirect:/ui/identity/users?created";
     }
 
     @PostMapping("/{id}/activate")
@@ -82,7 +82,7 @@ public class UserWebController {
 
         service.activate(id);
 
-        return "redirect:/identity/users";
+        return "redirect:/ui/identity/users";
     }
 
     @PostMapping("/{id}/deactivate")
@@ -91,6 +91,6 @@ public class UserWebController {
 
         service.deactivate(id);
 
-        return "redirect:/identity/users";
+        return "redirect:/ui/identity/users";
     }
 }

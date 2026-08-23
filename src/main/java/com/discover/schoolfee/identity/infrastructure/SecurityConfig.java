@@ -2,12 +2,14 @@ package com.discover.schoolfee.identity.infrastructure;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
+@EnableMethodSecurity
 public class SecurityConfig {
 
     @Bean
@@ -34,26 +36,26 @@ public class SecurityConfig {
                     .authenticated()
 
                 .requestMatchers(
-                        "/identity/users/**",
+                        "/ui/identity/users/**",
                         "/api/identity/users/**")
                     .hasRole("ADMIN")
 
                 .requestMatchers(
-                        "/identity/profile/**",
+                        "/ui/identity/profile/**",
                         "/api/identity/profile/**")
                     .authenticated()
 
                 .requestMatchers(
-                        "/school/**",
+                        "/ui/school/**",
                         "/api/school/**")
                     .hasAnyRole("ADMIN", "STAFF")
 
                 .requestMatchers(
-                        "/dashboard/admin/**")
+                        "/ui/dashboard/admin/**")
                     .hasRole("ADMIN")
 
                 .requestMatchers(
-                        "/dashboard/staff/**")
+                        "/ui/dashboard/staff/**")
                     .hasAnyRole("ADMIN", "STAFF")
 
                 .anyRequest()
@@ -63,7 +65,7 @@ public class SecurityConfig {
             .formLogin(form -> form
                 .loginPage("/login")
                 .defaultSuccessUrl(
-                        "/dashboard",
+                        "/ui/dashboard",
                         true)
                 .permitAll()
             )

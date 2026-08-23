@@ -1,11 +1,11 @@
 package com.discover.schoolfee.identity.application;
 
-import com.discover.schoolfee.identity.api.ChangePasswordRequest;
-import com.discover.schoolfee.identity.api.UpdateProfileRequest;
+import com.discover.schoolfee.identity.dto.ChangePasswordRequest;
+import com.discover.schoolfee.identity.dto.UpdateProfileRequest;
 import com.discover.schoolfee.identity.domain.User;
 import com.discover.schoolfee.identity.domain.UserProfile;
-import com.discover.schoolfee.identity.infrastructure.UserProfileRepository;
-import com.discover.schoolfee.identity.infrastructure.UserRepository;
+import com.discover.schoolfee.identity.repository.UserProfileRepository;
+import com.discover.schoolfee.identity.repository.UserRepository;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;

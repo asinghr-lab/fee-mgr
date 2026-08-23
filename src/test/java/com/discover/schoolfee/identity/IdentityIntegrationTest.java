@@ -1,8 +1,8 @@
 package com.discover.schoolfee.identity;
 
 import com.discover.schoolfee.identity.domain.RoleName;
-import com.discover.schoolfee.identity.infrastructure.RoleRepository;
-import com.discover.schoolfee.identity.infrastructure.UserRepository;
+import com.discover.schoolfee.identity.repository.RoleRepository;
+import com.discover.schoolfee.identity.repository.UserRepository;
 
 import org.junit.jupiter.api.Test;
 

@@ -1,40 +1,270 @@
 package com.discover.schoolfee.school.web;
 
-import com.discover.schoolfee.school.api.SchoolRequests.*;
 import com.discover.schoolfee.school.application.SchoolApplicationService;
-import com.discover.schoolfee.school.domain.*;
+import com.discover.schoolfee.school.domain.FeeFrequency;
+import com.discover.schoolfee.school.dto.SchoolListResponses.*;
+import com.discover.schoolfee.school.dto.SchoolRequests;
+import com.discover.schoolfee.school.dto.SchoolResponses;
+import com.discover.schoolfee.school.dto.SchoolWebForms.*;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
-import java.time.LocalDate;
-import java.util.*;
+
+import java.util.ArrayList;
 
 @Controller
-@RequestMapping("/school")
+@RequestMapping("/ui/school")
 public class SchoolWebController {
- private final SchoolApplicationService s; public SchoolWebController(SchoolApplicationService s){this.s=s;}
- @GetMapping public String home(){return "redirect:/school/academic-years";}
- @GetMapping("/academic-years") public String years(Model m){m.addAttribute("years",s.years());m.addAttribute("form",new AcademicYearForm());return "school/academic-years";}
- @PostMapping("/academic-years") public String createYear(@Valid @ModelAttribute("form") AcademicYearForm f,BindingResult br,Model m,RedirectAttributes ra){if(br.hasErrors()){m.addAttribute("years",s.years());return "school/academic-years";}try{s.createYear(f.toRequest());ra.addFlashAttribute("success","Academic year created successfully.");}catch(RuntimeException e){ra.addFlashAttribute("error",e.getMessage());}return "redirect:/school/academic-years";}
- @GetMapping("/grades") public String grades(Model m){m.addAttribute("grades",s.grades());m.addAttribute("form",new GradeForm());return "school/grades";}
- @PostMapping("/grades") public String createGrade(@Valid @ModelAttribute("form") GradeForm f,BindingResult br,Model m,RedirectAttributes ra){if(br.hasErrors()){m.addAttribute("grades",s.grades());return "school/grades";}try{s.createGrade(f.toRequest());ra.addFlashAttribute("success","Grade created successfully.");}catch(RuntimeException e){ra.addFlashAttribute("error",e.getMessage());}return "redirect:/school/grades";}
- @GetMapping("/fee-components") public String components(Model m){m.addAttribute("components",s.components());m.addAttribute("form",new FeeComponentForm());m.addAttribute("frequencies",FeeFrequency.values());return "school/fee-components";}
- @PostMapping("/fee-components") public String createComponent(@Valid @ModelAttribute("form") FeeComponentForm f,BindingResult br,Model m,RedirectAttributes ra){if(br.hasErrors()){m.addAttribute("components",s.components());m.addAttribute("frequencies",FeeFrequency.values());return "school/fee-components";}try{s.createComponent(f.toRequest());ra.addFlashAttribute("success","Fee component created successfully.");}catch(RuntimeException e){ra.addFlashAttribute("error",e.getMessage());}return "redirect:/school/fee-components";}
- @GetMapping("/fee-structures") public String structures(Model m){m.addAttribute("structures",s.structures());m.addAttribute("years",s.years());m.addAttribute("grades",s.grades());m.addAttribute("components",s.components());m.addAttribute("form",new FeeStructureForm());return "school/fee-structures";}
- @PostMapping("/fee-structures") public String createStructure(@ModelAttribute("form") FeeStructureForm f,Model m,RedirectAttributes ra){try{s.saveStructure(f.toRequest());ra.addFlashAttribute("success","Fee structure created successfully.");}catch(RuntimeException e){ra.addFlashAttribute("error",e.getMessage());}return "redirect:/school/fee-structures";}
- @GetMapping("/students") public String students(Model m){m.addAttribute("students",s.students());return "school/students";}
- @GetMapping("/students/new") public String newStudent(Model m){m.addAttribute("form",new StudentForm());return "school/student-form";}
- @PostMapping("/students") public String createStudent(@Valid @ModelAttribute("form") StudentForm f,BindingResult br,Model m,RedirectAttributes ra){if(br.hasErrors())return "school/student-form";try{s.createStudent(f.toRequest());ra.addFlashAttribute("success","Student added successfully.");}catch(RuntimeException e){ra.addFlashAttribute("error",e.getMessage());}return "redirect:/school/students";}
- @GetMapping("/enrollments") public String enrollments(Model m){m.addAttribute("enrollments",s.enrollments());m.addAttribute("students",s.students());m.addAttribute("years",s.years());m.addAttribute("grades",s.grades());m.addAttribute("form",new EnrollmentForm());return "school/enrollments";}
- @PostMapping("/enrollments") public String enroll(@ModelAttribute("form") EnrollmentForm f,RedirectAttributes ra){try{s.enroll(f.toRequest());ra.addFlashAttribute("success","Student enrolled successfully.");}catch(RuntimeException e){ra.addFlashAttribute("error",e.getMessage());}return "redirect:/school/enrollments";}
- @PostMapping("/enrollments/{id}/withdraw") public String withdraw(@PathVariable long id,RedirectAttributes ra){try{s.withdrawEnrollment(id);ra.addFlashAttribute("success","Enrollment withdrawn.");}catch(RuntimeException e){ra.addFlashAttribute("error",e.getMessage());}return "redirect:/school/enrollments";}
- public static class AcademicYearForm {public String code,name;public LocalDate startDate,endDate;public boolean active=true; public AcademicYearRequest toRequest(){return new AcademicYearRequest(code,name,startDate,endDate,active);} public String getCode(){return code;}public void setCode(String v){code=v;}public String getName(){return name;}public void setName(String v){name=v;}public LocalDate getStartDate(){return startDate;}public void setStartDate(LocalDate v){startDate=v;}public LocalDate getEndDate(){return endDate;}public void setEndDate(LocalDate v){endDate=v;}public boolean isActive(){return active;}public void setActive(boolean v){active=v;}}
- public static class GradeForm {public String code,name;public Integer displayOrder=0;public boolean active=true;public GradeRequest toRequest(){return new GradeRequest(code,name,displayOrder,active);} public String getCode(){return code;}public void setCode(String v){code=v;}public String getName(){return name;}public void setName(String v){name=v;}public Integer getDisplayOrder(){return displayOrder;}public void setDisplayOrder(Integer v){displayOrder=v;}public boolean isActive(){return active;}public void setActive(boolean v){active=v;}}
- public static class FeeComponentForm {public String code,name;public FeeFrequency frequency=FeeFrequency.MONTHLY;public boolean active=true;public FeeComponentRequest toRequest(){return new FeeComponentRequest(code,name,frequency,active);} public String getCode(){return code;}public void setCode(String v){code=v;}public String getName(){return name;}public void setName(String v){name=v;}public FeeFrequency getFrequency(){return frequency;}public void setFrequency(FeeFrequency v){frequency=v;}public boolean isActive(){return active;}public void setActive(boolean v){active=v;}}
- public static class FeeStructureForm {public Long academicYearId,gradeId;public String name;public boolean active=true;public Long componentId1,componentId2,componentId3;public java.math.BigDecimal amount1,amount2,amount3;public boolean discountAllowed1,discountAllowed2,discountAllowed3; public FeeStructureRequest toRequest(){List<FeeItemRequest> x=new ArrayList<>();add(x,componentId1,amount1,discountAllowed1);add(x,componentId2,amount2,discountAllowed2);add(x,componentId3,amount3,discountAllowed3);return new FeeStructureRequest(academicYearId,gradeId,name,active,x);}private void add(List<FeeItemRequest>x,Long id,java.math.BigDecimal a,boolean d){if(id!=null&&a!=null)x.add(new FeeItemRequest(id,a,d));} public Long getAcademicYearId(){return academicYearId;}public void setAcademicYearId(Long v){academicYearId=v;}public Long getGradeId(){return gradeId;}public void setGradeId(Long v){gradeId=v;}public String getName(){return name;}public void setName(String v){name=v;}public boolean isActive(){return active;}public void setActive(boolean v){active=v;}public Long getComponentId1(){return componentId1;}public void setComponentId1(Long v){componentId1=v;}public Long getComponentId2(){return componentId2;}public void setComponentId2(Long v){componentId2=v;}public Long getComponentId3(){return componentId3;}public void setComponentId3(Long v){componentId3=v;}public java.math.BigDecimal getAmount1(){return amount1;}public void setAmount1(java.math.BigDecimal v){amount1=v;}public java.math.BigDecimal getAmount2(){return amount2;}public void setAmount2(java.math.BigDecimal v){amount2=v;}public java.math.BigDecimal getAmount3(){return amount3;}public void setAmount3(java.math.BigDecimal v){amount3=v;}public boolean isDiscountAllowed1(){return discountAllowed1;}public void setDiscountAllowed1(boolean v){discountAllowed1=v;}public boolean isDiscountAllowed2(){return discountAllowed2;}public void setDiscountAllowed2(boolean v){discountAllowed2=v;}public boolean isDiscountAllowed3(){return discountAllowed3;}public void setDiscountAllowed3(boolean v){discountAllowed3=v;}}
- public static class StudentForm {public String admissionNumber,firstName,lastName,fatherName,motherName,gender,mobileNumber,addressLine1,addressLine2,city,state;public LocalDate dateOfBirth;public StudentRequest toRequest(){return new StudentRequest(admissionNumber,firstName,lastName,fatherName,motherName,dateOfBirth,gender,mobileNumber,addressLine1,addressLine2,city,state);} public String getAdmissionNumber(){return admissionNumber;}public void setAdmissionNumber(String v){admissionNumber=v;}public String getFirstName(){return firstName;}public void setFirstName(String v){firstName=v;}public String getLastName(){return lastName;}public void setLastName(String v){lastName=v;}public String getFatherName(){return fatherName;}public void setFatherName(String v){fatherName=v;}public String getMotherName(){return motherName;}public void setMotherName(String v){motherName=v;}public LocalDate getDateOfBirth(){return dateOfBirth;}public void setDateOfBirth(LocalDate v){dateOfBirth=v;}public String getGender(){return gender;}public void setGender(String v){gender=v;}public String getMobileNumber(){return mobileNumber;}public void setMobileNumber(String v){mobileNumber=v;}public String getAddressLine1(){return addressLine1;}public void setAddressLine1(String v){addressLine1=v;}public String getAddressLine2(){return addressLine2;}public void setAddressLine2(String v){addressLine2=v;}public String getCity(){return city;}public void setCity(String v){city=v;}public String getState(){return state;}public void setState(String v){state=v;} }
- public static class EnrollmentForm {public Long studentId,academicYearId,gradeId;public LocalDate enrollmentDate=LocalDate.now();public EnrollmentRequest toRequest(){return new EnrollmentRequest(studentId,academicYearId,gradeId,enrollmentDate);} public Long getStudentId(){return studentId;}public void setStudentId(Long v){studentId=v;}public Long getAcademicYearId(){return academicYearId;}public void setAcademicYearId(Long v){academicYearId=v;}public Long getGradeId(){return gradeId;}public void setGradeId(Long v){gradeId=v;}public LocalDate getEnrollmentDate(){return enrollmentDate;}public void setEnrollmentDate(LocalDate v){enrollmentDate=v;}}
+    private static final int PAGE_SIZE = 10;
+
+    private final SchoolApplicationService s;
+
+    public SchoolWebController(SchoolApplicationService s) {
+        this.s = s;
+    }
+
+    @GetMapping
+    public String home() {
+        return "redirect:/ui/school/grades";
+    }
+
+    @GetMapping("/academic-years")
+    public String years(@RequestParam(defaultValue = "") String search,
+                        @RequestParam(defaultValue = "0") int page, Model m) {
+        var result = s.years(search, PageRequest.of(safePage(page), PAGE_SIZE));
+        m.addAttribute("years", result);
+        m.addAttribute("search", search);
+        m.addAttribute("form", new AcademicYearForm());
+        return "school/academic-years";
+    }
+
+    @PostMapping("/academic-years")
+    public String createYear(@Valid @ModelAttribute("form") AcademicYearForm f,
+                             BindingResult br, Model m, RedirectAttributes ra) {
+        if (br.hasErrors()) {
+            m.addAttribute("years", s.years("", PageRequest.of(0, PAGE_SIZE)));
+            m.addAttribute("search", "");
+            return "school/academic-years";
+        }
+        try {
+            s.createYear(f.toRequest());
+            ra.addFlashAttribute("success", "Academic year created successfully.");
+        } catch (RuntimeException e) {
+            ra.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/ui/school/academic-years";
+    }
+
+    @GetMapping("/grades")
+    public String grades(@RequestParam(defaultValue = "") String search,
+                         @RequestParam(defaultValue = "0") int page, Model m) {
+        m.addAttribute("grades", s.grades(search, PageRequest.of(safePage(page), PAGE_SIZE)));
+        m.addAttribute("search", search);
+        m.addAttribute("form", new GradeForm());
+        return "school/grades";
+    }
+
+    @PostMapping("/grades")
+    public String createGrade(@Valid @ModelAttribute("form") GradeForm f,
+                              BindingResult br, Model m, RedirectAttributes ra) {
+        if (br.hasErrors()) {
+            m.addAttribute("grades", s.grades("", PageRequest.of(0, PAGE_SIZE)));
+            m.addAttribute("search", "");
+            return "school/grades";
+        }
+        try {
+            s.createGrade(f.toRequest());
+            ra.addFlashAttribute("success", "Grade created successfully.");
+        } catch (RuntimeException e) {
+            ra.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/ui/school/grades";
+    }
+
+    @GetMapping("/fee-components")
+    public String components(@RequestParam(defaultValue = "") String search,
+                             @RequestParam(defaultValue = "0") int page, Model m) {
+        m.addAttribute("components", s.components(search, PageRequest.of(safePage(page), PAGE_SIZE)));
+        m.addAttribute("search", search);
+        m.addAttribute("form", new FeeComponentForm());
+        return "school/fee-components";
+    }
+
+    @PostMapping("/fee-components")
+    public String createComponent(@Valid @ModelAttribute("form") FeeComponentForm f,
+                                  BindingResult br, Model m, RedirectAttributes ra) {
+        if (br.hasErrors()) {
+            m.addAttribute("components", s.components("", PageRequest.of(0, PAGE_SIZE)));
+            m.addAttribute("search", "");
+            return "school/fee-components";
+        }
+        try {
+            s.createComponent(f.toRequest());
+            ra.addFlashAttribute("success", "Fee component created successfully.");
+        } catch (RuntimeException e) {
+            ra.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/ui/school/fee-components";
+    }
+
+    @GetMapping("/fee-structures")
+    public String structures(@RequestParam(defaultValue = "") String search,
+                             @RequestParam(defaultValue = "0") int page, Model m) {
+        m.addAttribute("structures", s.structures(search, PageRequest.of(safePage(page), PAGE_SIZE)));
+        m.addAttribute("search", search);
+        m.addAttribute("components", s.activeComponents());
+        m.addAttribute("frequencies", FeeFrequency.values());
+        m.addAttribute("form", newStructureForm());
+        return "school/fee-structures";
+    }
+
+    @PostMapping("/fee-structures")
+    public String createStructure(@ModelAttribute("form") FeeStructureForm f,
+                                  RedirectAttributes ra) {
+        try {
+            s.createStructure(f.toRequest());
+            ra.addFlashAttribute("success", "Fee structure version 1 created successfully.");
+        } catch (RuntimeException e) {
+            ra.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/ui/school/fee-structures";
+    }
+
+    @GetMapping("/fee-structures/{id}")
+    public String structure(@PathVariable long id, Model m) {
+        SchoolResponses.FeeStructureResponse structure = s.structureResponse(id);
+        m.addAttribute("structure", structure);
+        m.addAttribute("components", s.activeComponents());
+        m.addAttribute("frequencies", FeeFrequency.values());
+        m.addAttribute("form", formFromStructure(structure));
+        return "school/fee-structure-detail";
+    }
+
+    @PostMapping("/fee-structures/{id}/versions")
+    public String newVersion(@PathVariable long id,
+                             @ModelAttribute("form") FeeStructureForm f,
+                             RedirectAttributes ra) {
+        try {
+            s.createNewVersion(id, f.toRequest());
+            ra.addFlashAttribute("success", "New immutable fee structure version created.");
+        } catch (RuntimeException e) {
+            ra.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/ui/school/fee-structures/" + id;
+    }
+
+    @GetMapping("/grade-fee-structures")
+    public String gradeFeeStructures(@RequestParam(defaultValue = "") String search,
+                                     @RequestParam(defaultValue = "0") int page, Model m) {
+        m.addAttribute("grades", s.grades(search, PageRequest.of(safePage(page), PAGE_SIZE)));
+        m.addAttribute("search", search);
+        m.addAttribute("structureOptions", s.feeStructureVersionOptions());
+        m.addAttribute("form", new GradeFeeStructureLinkForm());
+        return "school/grade-fee-structures";
+    }
+
+    @PostMapping("/grade-fee-structures/link")
+    @PreAuthorize("hasRole('ADMIN')")
+    public String link(@ModelAttribute GradeFeeStructureLinkForm f, RedirectAttributes ra) {
+        try {
+            s.linkFeeStructureVersion(new SchoolRequests.GradeFeeStructureLinkRequest(
+                    f.getGradeId(), f.getFeeStructureVersionId()));
+            ra.addFlashAttribute("success", "Fee structure version linked to grade.");
+        } catch (RuntimeException e) {
+            ra.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/ui/school/grade-fee-structures";
+    }
+
+    @GetMapping("/students")
+    public String students(@RequestParam(defaultValue = "") String search,
+                           @RequestParam(defaultValue = "0") int page, Model m) {
+        m.addAttribute("students", s.students(search, PageRequest.of(safePage(page), PAGE_SIZE)));
+        m.addAttribute("search", search);
+        return "school/students";
+    }
+
+    @GetMapping("/students/new")
+    public String newStudent(Model m) {
+        m.addAttribute("form", new StudentForm());
+        return "school/student-form";
+    }
+
+    @PostMapping("/students")
+    public String createStudent(@Valid @ModelAttribute("form") StudentForm f,
+                                BindingResult br, RedirectAttributes ra) {
+        if (br.hasErrors()) return "school/student-form";
+        try {
+            s.createStudent(f.toRequest());
+            ra.addFlashAttribute("success", "Student added successfully.");
+        } catch (RuntimeException e) {
+            ra.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/ui/school/students";
+    }
+
+    @GetMapping("/enrollments")
+    public String enrollments(@RequestParam(defaultValue = "") String search,
+                              @RequestParam(defaultValue = "0") int page, Model m) {
+        m.addAttribute("enrollments", s.enrollments(search, PageRequest.of(safePage(page), PAGE_SIZE)));
+        m.addAttribute("search", search);
+        // These are form-selection data, not a list-page entity graph.
+        m.addAttribute("students", s.students("", PageRequest.of(0, 100)).getContent());
+        m.addAttribute("years", s.years("", PageRequest.of(0, 100)).getContent());
+        m.addAttribute("grades", s.grades("", PageRequest.of(0, 100)).getContent());
+        m.addAttribute("form", new EnrollmentForm());
+        return "school/enrollments";
+    }
+
+    @PostMapping("/enrollments")
+    public String enroll(@ModelAttribute("form") EnrollmentForm f, RedirectAttributes ra) {
+        try {
+            s.enroll(f.toRequest());
+            ra.addFlashAttribute("success", "Student enrolled successfully.");
+        } catch (RuntimeException e) {
+            ra.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/ui/school/enrollments";
+    }
+
+    @PostMapping("/enrollments/{id}/withdraw")
+    public String withdraw(@PathVariable long id, RedirectAttributes ra) {
+        try {
+            s.withdrawEnrollment(id);
+            ra.addFlashAttribute("success", "Enrollment withdrawn.");
+        } catch (RuntimeException e) {
+            ra.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/ui/school/enrollments";
+    }
+
+    private FeeStructureForm newStructureForm() {
+        var f = new FeeStructureForm();
+        f.getItems().add(new FeeStructureItemForm());
+        return f;
+    }
+
+    private FeeStructureForm formFromStructure(SchoolResponses.FeeStructureResponse structure) {
+        var f = new FeeStructureForm();
+        f.setId(structure.id());
+        f.setCode(structure.code());
+        f.setName(structure.name());
+        f.setDescription(structure.description());
+        if (!structure.versions().isEmpty()) {
+            var latest = structure.versions().get(0);
+            latest.items().forEach(i -> f.getItems().add(
+                    new FeeStructureItemForm(i.componentId(), i.amount(), i.frequency())));
+        }
+        if (f.getItems().isEmpty()) f.getItems().add(new FeeStructureItemForm());
+        return f;
+    }
+
+    private int safePage(int page) {
+        return Math.max(page, 0);
+    }
 }

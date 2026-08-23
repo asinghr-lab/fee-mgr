@@ -1,6 +1,10 @@
 package com.discover.schoolfee.identity.infrastructure;
 
 import com.discover.schoolfee.identity.domain.*;
+import com.discover.schoolfee.identity.repository.RoleRepository;
+import com.discover.schoolfee.identity.repository.UserProfileRepository;
+import com.discover.schoolfee.identity.repository.UserRepository;
+import com.discover.schoolfee.identity.repository.UserRoleRepository;
 
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;

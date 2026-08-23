@@ -1,5 +1,7 @@
 package com.discover.schoolfee.identity.domain;
 
+import com.discover.schoolfee.common.domain.AuditableEntity;
+
 import jakarta.persistence.*;
 
 @Entity

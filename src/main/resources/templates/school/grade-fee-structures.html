@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" layout:decorate="~{fragments/layout}">
+<head><title>Grade Fee Structures</title></head>
+<body><div layout:fragment="content">
+<div th:replace="~{fragments/alerts :: alerts}"></div>
+<h2 class="mb-1"><i class="bi bi-diagram-3"></i> Grade / Fee Structure</h2><p class="text-muted">Each grade uses one linked fee-structure version. Only Admin can change the link.</p>
+<div class="card"><div class="card-header"><form class="row g-2" method="get" th:action="@{/ui/school/grade-fee-structures}"><div class="col"><input class="form-control" name="search" th:value="${search}" placeholder="Search grade code or name"></div><div class="col-auto"><button class="btn btn-outline-primary">Search</button></div></form></div>
+<div class="table-responsive"><table class="table table-hover mb-0"><thead><tr><th>Grade</th><th>Section</th><th>Current Fee Structure</th><th>Version</th><th>Change Link</th></tr></thead><tbody>
+<tr th:each="g:${grades.content}"><td th:text="${g.name}"></td><td th:text="${g.section}"></td><td th:text="${g.feeStructureVersionId == null ? 'Not linked' : g.feeStructureName}"></td><td th:text="${g.feeStructureVersionId == null ? '-' : 'v'+g.feeStructureVersion}"></td><td><form sec:authorize="hasRole('ADMIN')" th:action="@{/ui/school/grade-fee-structures/link}" method="post" class="d-flex gap-2"><input type="hidden" name="gradeId" th:value="${g.id}"><select name="feeStructureVersionId" class="form-select form-select-sm"><option value="">Select version</option><th:block th:each="o:${structureOptions}"><option th:value="${o.id}" th:text="${o.feeStructureCode+' - '+o.feeStructureName+' - v'+o.versionNumber}" th:selected="${o.id == g.feeStructureVersionId}"></option></th:block></select><button class="btn btn-sm btn-primary" onclick="return confirm('Replace the current linked fee-structure version for this grade?')">Link</button></form><span sec:authorize="!hasRole('ADMIN')" class="text-muted small">Admin only</span></td></tr>
+<tr th:if="${grades.empty}"><td colspan="5" class="text-center text-muted py-4">No grades found.</td></tr>
+</tbody></table></div></div><div th:replace="~{fragments/pagination :: pager(${grades}, '/ui/school/grade-fee-structures', ${search})}"></div>
+</div></body></html>

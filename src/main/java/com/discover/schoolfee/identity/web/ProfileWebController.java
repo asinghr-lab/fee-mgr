@@ -1,7 +1,7 @@
 package com.discover.schoolfee.identity.web;
 
-import com.discover.schoolfee.identity.api.ChangePasswordRequest;
-import com.discover.schoolfee.identity.api.UpdateProfileRequest;
+import com.discover.schoolfee.identity.dto.ChangePasswordRequest;
+import com.discover.schoolfee.identity.dto.UpdateProfileRequest;
 import com.discover.schoolfee.identity.application.UserProfileApplicationService;
 
 import jakarta.validation.Valid;
@@ -13,7 +13,7 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 
 @Controller
-@RequestMapping("/identity/profile")
+@RequestMapping("/ui/identity/profile")
 public class ProfileWebController {
 
     private final UserProfileApplicationService service;
@@ -76,7 +76,7 @@ public class ProfileWebController {
                 authentication.getName(),
                 request);
 
-        return "redirect:/identity/profile?updated";
+        return "redirect:/ui/identity/profile?updated";
     }
 
     @GetMapping("/password")
@@ -118,6 +118,6 @@ public class ProfileWebController {
             return "identity/password";
         }
 
-        return "redirect:/identity/profile?passwordChanged";
+        return "redirect:/ui/identity/profile?passwordChanged";
     }
 }

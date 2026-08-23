@@ -1,6 +1,8 @@
 package com.discover.schoolfee.identity.infrastructure;
 
 import com.discover.schoolfee.identity.domain.User;
+import com.discover.schoolfee.identity.repository.UserRepository;
+
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.*;
 

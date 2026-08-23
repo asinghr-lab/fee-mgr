@@ -5,6 +5,8 @@ import jakarta.persistence.*;
 import java.util.HashSet;
 import java.util.Set;
 
+import com.discover.schoolfee.common.domain.AuditableEntity;
+
 @Entity
 @Table(
     name = "users",

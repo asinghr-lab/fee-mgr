@@ -1,5 +1,6 @@
 package com.discover.schoolfee.school.web;
 
+import com.discover.schoolfee.school.api.SchoolRestController;
 import com.discover.schoolfee.school.application.SchoolExceptions;
 import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;

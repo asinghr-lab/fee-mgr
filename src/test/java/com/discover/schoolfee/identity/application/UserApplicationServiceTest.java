@@ -1,8 +1,8 @@
 package com.discover.schoolfee.identity.application;
 
-import com.discover.schoolfee.identity.api.CreateUserRequest;
+import com.discover.schoolfee.identity.dto.CreateUserRequest;
 import com.discover.schoolfee.identity.domain.*;
-import com.discover.schoolfee.identity.infrastructure.*;
+import com.discover.schoolfee.identity.repository.*;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

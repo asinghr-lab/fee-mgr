@@ -1,5 +1,6 @@
 package com.discover.schoolfee.identity.web;
 
+import com.discover.schoolfee.identity.api.UserRestController;
 import com.discover.schoolfee.identity.application.UserApplicationService;
 
 import org.junit.jupiter.api.Test;

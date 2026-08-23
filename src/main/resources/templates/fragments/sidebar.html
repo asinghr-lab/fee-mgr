@@ -3,18 +3,18 @@
 <body>
 <aside th:fragment="sidebar" class="bg-light border-end p-3 h-100">
     <div class="list-group">
-        <a th:href="@{/dashboard}" class="list-group-item list-group-item-action">
+        <a th:href="@{/ui/dashboard}" class="list-group-item list-group-item-action">
             <i class="bi bi-speedometer2"></i> Dashboard
         </a>
         <a th:if="${#authorization.expression('hasRole(''ADMIN'')')}"
-           th:href="@{/identity/users}"
+           th:href="@{/ui/identity/users}"
            class="list-group-item list-group-item-action">
             <i class="bi bi-people"></i> Users
         </a>
-        <a th:href="@{/identity/profile}" class="list-group-item list-group-item-action">
+        <a th:href="@{/ui/identity/profile}" class="list-group-item list-group-item-action">
             <i class="bi bi-person"></i> My Profile
         </a>
-        <a th:href="@{/identity/profile/password}" class="list-group-item list-group-item-action">
+        <a th:href="@{/ui/identity/profile/password}" class="list-group-item list-group-item-action">
             <i class="bi bi-key"></i> Change Password
         </a>
     </div>
@@ -22,12 +22,13 @@
     <hr>
     <div class="small text-muted text-uppercase fw-bold mb-2">School</div>
     <div class="list-group">
-        <a th:href="@{/school/academic-years}" class="list-group-item list-group-item-action"><i class="bi bi-calendar3"></i> Academic Years</a>
-        <a th:href="@{/school/grades}" class="list-group-item list-group-item-action"><i class="bi bi-layers"></i> Grades</a>
-        <a th:href="@{/school/students}" class="list-group-item list-group-item-action"><i class="bi bi-mortarboard"></i> Students</a>
-        <a th:href="@{/school/enrollments}" class="list-group-item list-group-item-action"><i class="bi bi-person-vcard"></i> Enrollments</a>
-        <a th:href="@{/school/fee-components}" class="list-group-item list-group-item-action"><i class="bi bi-receipt"></i> Fee Components</a>
-        <a th:href="@{/school/fee-structures}" class="list-group-item list-group-item-action"><i class="bi bi-list-check"></i> Fee Structures</a>
+        <a th:href="@{/ui/school/academic-years}" class="list-group-item list-group-item-action"><i class="bi bi-calendar3"></i> Academic Years</a>
+        <a th:href="@{/ui/school/grades}" class="list-group-item list-group-item-action"><i class="bi bi-layers"></i> Grades</a>
+        <a th:href="@{/ui/school/students}" class="list-group-item list-group-item-action"><i class="bi bi-mortarboard"></i> Students</a>
+        <a th:href="@{/ui/school/enrollments}" class="list-group-item list-group-item-action"><i class="bi bi-person-vcard"></i> Enrollments</a>
+        <a th:href="@{/ui/school/fee-components}" class="list-group-item list-group-item-action"><i class="bi bi-receipt"></i> Fee Components</a>
+        <a th:href="@{/ui/school/grade-fee-structures}" class="list-group-item list-group-item-action"><i class="bi bi-diagram-3"></i> Grade Fee Structures</a>
+        <a th:href="@{/ui/school/fee-structures}" class="list-group-item list-group-item-action"><i class="bi bi-list-check"></i> Fee Structures</a>
     </div>
 </aside>
 </body>
