@@ -20,6 +20,13 @@
     </div>
 
     <hr>
+    <div class="small text-muted text-uppercase fw-bold mb-2">Billing</div>
+    <div class="list-group">
+        <a th:href="@{/ui/billing/invoices}" class="list-group-item list-group-item-action"><i class="bi bi-receipt"></i> Invoices</a>
+        <a th:href="@{/ui/billing/invoice-generation}" class="list-group-item list-group-item-action"><i class="bi bi-lightning-charge"></i> Invoice Generation</a>
+    </div>
+
+    <hr>
     <div class="small text-muted text-uppercase fw-bold mb-2">School</div>
     <div class="list-group">
         <a th:href="@{/ui/school/academic-years}" class="list-group-item list-group-item-action"><i class="bi bi-calendar3"></i> Academic Years</a>
