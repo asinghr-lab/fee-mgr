@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{fragments/layout}">
+<head><title>Dashboard</title></head>
+<body><div layout:fragment="content">
+<h2 class="mb-3"><i class="bi bi-speedometer2"></i> Dashboard</h2>
+<form class="row g-2 mb-4" method="get" th:action="@{/ui/reporting/dashboard}">
+  <div class="col-md-4"><label class="form-label">Academic Year</label><select name="academicYearId" class="form-select" onchange="this.form.submit()"><option th:each="y : ${years}" th:value="${y.id}" th:selected="${y.id == selectedAcademicYearId}" th:text="${y.name}"></option></select></div>
+</form>
+<div th:if="${dashboard}">
+<div class="row g-3">
+ <div class="col-md-4"><div class="card shadow-sm"><div class="card-body"><div class="text-muted">Today's Collection</div><h3 th:text="${'₹ ' + #numbers.formatDecimal(dashboard.collection.today,1,2)}"></h3></div></div></div>
+ <div class="col-md-4"><div class="card shadow-sm"><div class="card-body"><div class="text-muted">Current Month's Collection</div><h3 th:text="${'₹ ' + #numbers.formatDecimal(dashboard.collection.currentMonth,1,2)}"></h3></div></div></div>
+ <div class="col-md-4"><div class="card shadow-sm"><div class="card-body"><div class="text-muted">Academic YTD Collection</div><h3 th:text="${'₹ ' + #numbers.formatDecimal(dashboard.collection.academicYtd,1,2)}"></h3></div></div></div>
+</div>
+<div class="row g-3 mt-2">
+ <div class="col-md-3"><div class="card"><div class="card-body"><div class="text-muted">Outstanding / Due</div><h4 th:text="${'₹ ' + #numbers.formatDecimal(dashboard.outstanding,1,2)}"></h4></div></div></div>
+ <div class="col-md-3"><div class="card"><div class="card-body"><div class="text-muted">Ledger Surplus</div><h4 th:text="${'₹ ' + #numbers.formatDecimal(dashboard.ledgerSurplus,1,2)}"></h4></div></div></div>
+ <div class="col-md-3"><div class="card"><div class="card-body"><div class="text-muted">Allocation Pending</div><h4 th:text="${'₹ ' + #numbers.formatDecimal(dashboard.allocationPending,1,2)}"></h4></div></div></div>
+ <div class="col-md-3"><div class="card"><div class="card-body"><div class="text-muted">Issued Invoices</div><h4 th:text="${dashboard.invoiceSummary.count}"></h4></div></div></div>
+</div>
+<div class="card shadow-sm mt-4"><div class="card-header">Grade-wise Metrics</div><div class="table-responsive"><table class="table table-sm mb-0"><thead><tr><th>Grade</th><th>Students</th><th>Invoiced</th><th>Collected</th><th>Due</th><th>Surplus</th><th>Allocation Pending</th></tr></thead><tbody><tr th:each="g : ${dashboard.gradeMetrics}"><td th:text="${g.grade}"></td><td th:text="${g.students}"></td><td th:text="${g.invoiced}"></td><td th:text="${g.collected}"></td><td th:text="${g.due}"></td><td th:text="${g.surplus}"></td><td th:text="${g.allocationPending}"></td></tr></tbody></table></div></div>
+<div class="row g-3 mt-2"><div class="col-md-6"><div class="card"><div class="card-header">Invoice Generation Summary — Current Month</div><div class="card-body"><p>Generated: <strong th:text="${dashboard.invoiceGeneration.generated}"></strong></p><p>Gross: <strong th:text="${dashboard.invoiceGeneration.gross}"></strong></p><p>Discount: <strong th:text="${dashboard.invoiceGeneration.discount}"></strong></p><p>Net: <strong th:text="${dashboard.invoiceGeneration.net}"></strong></p><table class="table table-sm"><tr th:each="f : ${dashboard.invoiceGeneration.frequencies}"><td th:text="${f.frequency}"></td><td th:text="${f.count}"></td><td th:text="${f.netAmount}"></td></tr></table></div></div></div>
+<div class="col-md-6"><div class="card"><div class="card-header">Payment Summary — Academic YTD</div><div class="card-body"><p>Payments: <strong th:text="${dashboard.paymentSummary.count}"></strong></p><p>Received: <strong th:text="${dashboard.paymentSummary.received}"></strong></p><p>Allocated: <strong th:text="${dashboard.paymentSummary.allocated}"></strong></p><p>Unallocated: <strong th:text="${dashboard.paymentSummary.unallocated}"></strong></p></div></div></div></div>
+<div class="row g-3 mt-2">
+<div class="col-md-6"><div class="card"><div class="card-header">Recent Issued Invoices</div><div class="table-responsive"><table class="table table-sm"><tr th:each="r : ${dashboard.recentIssued}"><td th:text="${r.invoiceNumber}"></td><td th:text="${r.admissionNumber}"></td><td th:text="${r.grade}"></td><td th:text="${r.netAmount}"></td></tr></table></div></div></div>
+<div class="col-md-6"><div class="card"><div class="card-header">Recent Cancelled Invoices</div><div class="table-responsive"><table class="table table-sm"><tr th:each="r : ${dashboard.recentCancelled}"><td th:text="${r.invoiceNumber}"></td><td th:text="${r.admissionNumber}"></td><td th:text="${r.grade}"></td><td th:text="${r.netAmount}"></td></tr></table></div></div></div>
+</div>
+</div></div></body></html>
