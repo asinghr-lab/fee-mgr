@@ -28,19 +28,19 @@ public interface ReportingRepository extends JpaRepository<Invoice, Long> {
     BigDecimal paymentsBetween(@Param("from") LocalDate from,@Param("to") LocalDate to);
     @Query("select coalesce(sum(a.amount),0) from com.discover.schoolfee.collection.domain.PaymentAllocation a where a.payment.paymentDate between :from and :to")
     BigDecimal allocationsBetween(@Param("from") LocalDate from,@Param("to") LocalDate to);
-    @Query("select coalesce(sum(i.grossAmount),0),coalesce(sum(i.discountAmount),0),coalesce(sum(i.netAmount),0),count(i) from Invoice i where i.status=com.discover.schoolfee.billing.domain.InvoiceStatus.ISSUED and i.generationDate between :from and :to")
-    Object[] generationTotals(@Param("from") LocalDate from,@Param("to") LocalDate to);
+    @Query("select new com.discover.schoolfee.reporting.dto.ReportingDtos$GenerationTotalsProjection(coalesce(sum(i.grossAmount),0), coalesce(sum(i.discountAmount),0), coalesce(sum(i.netAmount),0), count(i)) from Invoice i where i.status=com.discover.schoolfee.billing.domain.InvoiceStatus.ISSUED and i.generationDate between :from and :to")
+    GenerationTotalsProjection generationTotals(@Param("from") LocalDate from,@Param("to") LocalDate to);
 
-    @Query("select g.id,g.name,count(distinct e.student.id) from com.discover.schoolfee.school.domain.Grade g left join com.discover.schoolfee.school.domain.StudentEnrollment e on e.grade.id=g.id and e.academicYear.id=:academicYearId and e.status=com.discover.schoolfee.school.domain.EnrollmentStatus.ACTIVE where g.active=true group by g.id,g.name,g.displayOrder order by g.displayOrder")
-    List<Object[]> gradeStudents(@Param("academicYearId") Long academicYearId);
-    @Query("select g.id,coalesce(sum(i.netAmount),0) from Invoice i join i.grade g where i.status=com.discover.schoolfee.billing.domain.InvoiceStatus.ISSUED and i.generationDate between :from and :to group by g.id")
-    List<Object[]> gradeInvoices(@Param("from") LocalDate from,@Param("to") LocalDate to);
-    @Query("select g.id,coalesce(sum(a.amount),0) from com.discover.schoolfee.collection.domain.PaymentAllocation a join a.invoice i join i.grade g where i.status=com.discover.schoolfee.billing.domain.InvoiceStatus.ISSUED and i.generationDate between :from and :to group by g.id")
-    List<Object[]> gradeAllocations(@Param("from") LocalDate from,@Param("to") LocalDate to);
-    @Query("select e.grade.id,coalesce(sum(p.amount),0) from com.discover.schoolfee.school.domain.StudentEnrollment e join com.discover.schoolfee.collection.domain.Payment p on p.student.id=e.student.id where e.academicYear.id=:academicYearId and e.status=com.discover.schoolfee.school.domain.EnrollmentStatus.ACTIVE and p.paymentDate between :from and :to group by e.grade.id")
-    List<Object[]> gradePayments(@Param("academicYearId") Long academicYearId,@Param("from") LocalDate from,@Param("to") LocalDate to);
-    @Query("select e.grade.id,coalesce(sum(a.amount),0) from com.discover.schoolfee.school.domain.StudentEnrollment e join com.discover.schoolfee.collection.domain.Payment p on p.student.id=e.student.id join com.discover.schoolfee.collection.domain.PaymentAllocation a on a.payment.id=p.id where e.academicYear.id=:academicYearId and e.status=com.discover.schoolfee.school.domain.EnrollmentStatus.ACTIVE and p.paymentDate between :from and :to group by e.grade.id")
-    List<Object[]> gradePaymentAllocations(@Param("academicYearId") Long academicYearId,@Param("from") LocalDate from,@Param("to") LocalDate to);
+    @Query("select new com.discover.schoolfee.reporting.dto.ReportingDtos$GradeStudentProjection(g.id,g.name,count(distinct e.student.id)) from com.discover.schoolfee.school.domain.Grade g left join com.discover.schoolfee.school.domain.StudentEnrollment e on e.grade.id=g.id and e.academicYear.id=:academicYearId and e.status=com.discover.schoolfee.school.domain.EnrollmentStatus.ACTIVE where g.active=true group by g.id,g.name,g.displayOrder order by g.displayOrder")
+    List<GradeStudentProjection> gradeStudents(@Param("academicYearId") Long academicYearId);
+    @Query("select new com.discover.schoolfee.reporting.dto.ReportingDtos$GradeAmountProjection(g.id,coalesce(sum(i.netAmount),0)) from Invoice i join i.grade g where i.status=com.discover.schoolfee.billing.domain.InvoiceStatus.ISSUED and i.generationDate between :from and :to group by g.id")
+    List<GradeAmountProjection> gradeInvoices(@Param("from") LocalDate from,@Param("to") LocalDate to);
+    @Query("select new com.discover.schoolfee.reporting.dto.ReportingDtos$GradeAmountProjection(g.id,coalesce(sum(a.amount),0)) from com.discover.schoolfee.collection.domain.PaymentAllocation a join a.invoice i join i.grade g where i.status=com.discover.schoolfee.billing.domain.InvoiceStatus.ISSUED and i.generationDate between :from and :to group by g.id")
+    List<GradeAmountProjection> gradeAllocations(@Param("from") LocalDate from,@Param("to") LocalDate to);
+    @Query("select new com.discover.schoolfee.reporting.dto.ReportingDtos$GradeAmountProjection(e.grade.id,coalesce(sum(p.amount),0)) from com.discover.schoolfee.school.domain.StudentEnrollment e join com.discover.schoolfee.collection.domain.Payment p on p.student.id=e.student.id where e.academicYear.id=:academicYearId and e.status=com.discover.schoolfee.school.domain.EnrollmentStatus.ACTIVE and p.paymentDate between :from and :to group by e.grade.id")
+    List<GradeAmountProjection> gradePayments(@Param("academicYearId") Long academicYearId,@Param("from") LocalDate from,@Param("to") LocalDate to);
+    @Query("select new com.discover.schoolfee.reporting.dto.ReportingDtos$GradeAmountProjection(e.grade.id,coalesce(sum(a.amount),0)) from com.discover.schoolfee.school.domain.StudentEnrollment e join com.discover.schoolfee.collection.domain.Payment p on p.student.id=e.student.id join com.discover.schoolfee.collection.domain.PaymentAllocation a on a.payment.id=p.id where e.academicYear.id=:academicYearId and e.status=com.discover.schoolfee.school.domain.EnrollmentStatus.ACTIVE and p.paymentDate between :from and :to group by e.grade.id")
+    List<GradeAmountProjection> gradePaymentAllocations(@Param("academicYearId") Long academicYearId,@Param("from") LocalDate from,@Param("to") LocalDate to);
 
     @Query("select new com.discover.schoolfee.reporting.dto.ReportingDtos$FrequencySummary(str(i.frequency),count(i),coalesce(sum(i.netAmount),0)) from Invoice i where i.status=com.discover.schoolfee.billing.domain.InvoiceStatus.ISSUED and i.generationDate between :from and :to group by i.frequency order by i.frequency")
     List<FrequencySummary> frequencySummary(@Param("from") LocalDate from,@Param("to") LocalDate to);
@@ -60,11 +60,11 @@ public interface ReportingRepository extends JpaRepository<Invoice, Long> {
     @Query("select coalesce(sum(a.amount),0) from com.discover.schoolfee.collection.domain.PaymentAllocation a where a.payment.student.id=:studentId and a.invoice.status=com.discover.schoolfee.billing.domain.InvoiceStatus.ISSUED and a.invoice.generationDate between :from and :to")
     BigDecimal allocatedForStudent(@Param("studentId") Long studentId,@Param("from") LocalDate from,@Param("to") LocalDate to);
 
-    @Query("select count(i),coalesce(sum(i.grossAmount),0),coalesce(sum(i.discountAmount),0),coalesce(sum(i.netAmount),0),coalesce((select sum(a.amount) from com.discover.schoolfee.collection.domain.PaymentAllocation a where a.invoice.status=com.discover.schoolfee.billing.domain.InvoiceStatus.ISSUED and a.invoice.generationDate between :from and :to),0) from Invoice i where i.status=com.discover.schoolfee.billing.domain.InvoiceStatus.ISSUED and i.generationDate between :from and :to")
-    Object[] invoiceSummary(@Param("from") LocalDate from,@Param("to") LocalDate to);
-    @Query("select count(p),coalesce(sum(p.amount),0),coalesce((select sum(a.amount) from com.discover.schoolfee.collection.domain.PaymentAllocation a where a.payment.paymentDate between :from and :to),0) from com.discover.schoolfee.collection.domain.Payment p where p.paymentDate between :from and :to")
-    Object[] paymentSummary(@Param("from") LocalDate from,@Param("to") LocalDate to);
+    @Query("select new com.discover.schoolfee.reporting.dto.ReportingDtos$InvoiceSummaryProjection(count(i),coalesce(sum(i.grossAmount),0),coalesce(sum(i.discountAmount),0),coalesce(sum(i.netAmount),0),coalesce((select sum(a.amount) from com.discover.schoolfee.collection.domain.PaymentAllocation a where a.invoice.status=com.discover.schoolfee.billing.domain.InvoiceStatus.ISSUED and a.invoice.generationDate between :from and :to),0)) from Invoice i where i.status=com.discover.schoolfee.billing.domain.InvoiceStatus.ISSUED and i.generationDate between :from and :to")
+    InvoiceSummaryProjection invoiceSummary(@Param("from") LocalDate from,@Param("to") LocalDate to);
+    @Query("select new com.discover.schoolfee.reporting.dto.ReportingDtos$PaymentSummaryProjection(count(p),coalesce(sum(p.amount),0),coalesce((select sum(a.amount) from com.discover.schoolfee.collection.domain.PaymentAllocation a where a.payment.paymentDate between :from and :to),0)) from com.discover.schoolfee.collection.domain.Payment p where p.paymentDate between :from and :to")
+    PaymentSummaryProjection paymentSummary(@Param("from") LocalDate from,@Param("to") LocalDate to);
 
-    @Query("select s.id,s.admissionNumber,concat(s.firstName,' ',coalesce(s.lastName,'')) from com.discover.schoolfee.school.domain.Student s where s.id=:studentId")
-    Object[] studentIdentity(@Param("studentId") Long studentId);
+    @Query("select new com.discover.schoolfee.reporting.dto.ReportingDtos$StudentIdentityProjection(s.id,s.admissionNumber,concat(s.firstName,' ',coalesce(s.lastName,''))) from com.discover.schoolfee.school.domain.Student s where s.id=:studentId")
+    StudentIdentityProjection studentIdentity(@Param("studentId") Long studentId);
 }

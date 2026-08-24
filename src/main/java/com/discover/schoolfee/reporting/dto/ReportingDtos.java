@@ -18,8 +18,8 @@ public final class ReportingDtos {
             PaymentSummary paymentSummary,
             List<GradeMetrics> gradeMetrics,
             InvoiceGenerationSummary invoiceGeneration,
-            List<RecentInvoice> recentIssued,
-            List<RecentInvoice> recentCancelled) {}
+            CursorPage<RecentInvoice> recentIssued,
+            CursorPage<RecentInvoice> recentCancelled) {}
 
     public record GradeMetrics(Long gradeId, String grade, long students,
                                BigDecimal invoiced, BigDecimal collected,
@@ -37,6 +37,18 @@ public final class ReportingDtos {
                                 String frequency, Integer billingYear, Integer billingMonth,
                                 LocalDate generationDate, BigDecimal netAmount,
                                 LocalDateTime modifiedAt) {}
+
+    public record InvoiceSummaryProjection(Long count, BigDecimal gross, BigDecimal discount,
+                                            BigDecimal net, BigDecimal allocated) {}
+
+    public record PaymentSummaryProjection(Long count, BigDecimal received, BigDecimal allocated) {}
+
+    public record GenerationTotalsProjection(BigDecimal gross, BigDecimal discount,
+                                              BigDecimal net, Long generated) {}
+
+    public record GradeStudentProjection(Long gradeId, String grade, Long students) {}
+    public record GradeAmountProjection(Long gradeId, BigDecimal amount) {}
+    public record StudentIdentityProjection(Long id, String admissionNumber, String studentName) {}
 
     public record CursorPage<T>(List<T> items, boolean hasPrevious, boolean hasNext,
                                 String previousCursor, String nextCursor) {}
