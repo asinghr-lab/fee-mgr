@@ -249,7 +249,11 @@ public class SchoolApplicationService {
     }
 
     public Page<StudentListResponse> students(String search, Pageable pageable) {
-        return students.search(normalize(search), pageable);
+        return students.search(normalize(search), null, pageable);
+    }
+
+    public Page<StudentListResponse> students(String search, Long gradeId, Pageable pageable) {
+        return students.search(normalize(search), gradeId, pageable);
     }
 
     public Student student(long id) {

@@ -20,7 +20,10 @@ public interface StudentRepository extends JpaRepository<Student, Long> {
             from Student s
             where (:search is null or :search = '' or
                    lower(s.admissionNumber) like lower(concat('%', :search, '%')))
+              and (:gradeId is null or exists (select e.id from StudentEnrollment e where e.student=s and e.grade.id=:gradeId and e.status=com.discover.schoolfee.school.domain.EnrollmentStatus.ACTIVE))
             order by s.modifiedAt desc, s.id desc
             """)
-    Page<StudentListResponse> search(String search, Pageable pageable);
+    Page<StudentListResponse> search(String search, Long gradeId, Pageable pageable);
+
+    default Page<StudentListResponse> search(String search, Pageable pageable) { return search(search, null, pageable); }
 }

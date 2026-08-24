@@ -183,9 +183,12 @@ public class SchoolWebController {
 
     @GetMapping("/students")
     public String students(@RequestParam(defaultValue = "") String search,
+                           @RequestParam(required = false) Long gradeId,
                            @RequestParam(defaultValue = "0") int page, Model m) {
-        m.addAttribute("students", s.students(search, PageRequest.of(safePage(page), PAGE_SIZE)));
+        m.addAttribute("students", s.students(search, gradeId, PageRequest.of(safePage(page), PAGE_SIZE)));
         m.addAttribute("search", search);
+        m.addAttribute("gradeId", gradeId);
+        m.addAttribute("grades", s.grades("", PageRequest.of(0, 100)).getContent());
         return "school/students";
     }
 

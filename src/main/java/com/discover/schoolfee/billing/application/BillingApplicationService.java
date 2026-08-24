@@ -28,12 +28,22 @@ public class BillingApplicationService {
 	private final AcademicYearRepository years;
 	private final GradeRepository grades;
 	private final FeeStructureItemRepository structureItems;
+	private final InvoicePaymentStatusPort paymentStatus;
 
 	public BillingApplicationService(InvoiceRepository invoices, InvoiceItemRepository items,
 			InvoiceSequenceRepository sequences, DiscountRequestRepository discounts,
 			DiscountRequestItemRepository discountItems, CancellationRequestRepository cancellations,
 			StudentRepository students, StudentEnrollmentRepository enrollments, AcademicYearRepository years,
 			GradeRepository grades, FeeStructureItemRepository structureItems) {
+		this(invoices, items, sequences, discounts, discountItems, cancellations, students, enrollments, years, grades, structureItems, InvoicePaymentStatusPort.NO_PAYMENTS);
+	}
+
+	@org.springframework.beans.factory.annotation.Autowired
+	public BillingApplicationService(InvoiceRepository invoices, InvoiceItemRepository items,
+			InvoiceSequenceRepository sequences, DiscountRequestRepository discounts,
+			DiscountRequestItemRepository discountItems, CancellationRequestRepository cancellations,
+			StudentRepository students, StudentEnrollmentRepository enrollments, AcademicYearRepository years,
+			GradeRepository grades, FeeStructureItemRepository structureItems, InvoicePaymentStatusPort paymentStatus) {
 		this.invoices = invoices;
 		this.items = items;
 		this.sequences = sequences;
@@ -45,6 +55,7 @@ public class BillingApplicationService {
 		this.years = years;
 		this.grades = grades;
 		this.structureItems = structureItems;
+		this.paymentStatus = paymentStatus;
 	}
 
 	public Page<InvoiceListResponse> invoices(String search, InvoiceStatus status, Pageable pageable) {
@@ -184,6 +195,8 @@ public class BillingApplicationService {
 		ensureIssued(i);
 		if (discounts.existsByInvoiceId(i.getId()))
 			throw new BillingExceptions.Conflict("A discount request already exists for this invoice.");
+		if (paymentStatus.hasAnyAllocation(i.getId()))
+			throw new BillingExceptions.Conflict("Discount request is not allowed after payment has been allocated to this invoice.");
 //		if (cancellations
 //				.findByInvoiceId(i.getId()).map(x -> x.getStatus() == CancellationStatus.PENDING)
 //				.orElse(false))
@@ -281,6 +294,8 @@ public class BillingApplicationService {
 	public CancellationRequest createCancellationRequest(BillingRequests.CancellationRequestCreate r) {
 		Invoice i = invoice(r.invoiceId());
 		ensureIssued(i);
+		if (paymentStatus.hasAnyAllocation(i.getId()))
+			throw new BillingExceptions.Conflict("Cancellation request is blocked because payment has already been allocated to this invoice.");
 		if (cancellations.existsByInvoiceIdAndStatus(i.getId(), CancellationStatus.PENDING))
 			throw new BillingExceptions.Conflict("A cancellation request is already pending for this invoice.");
 		if (discounts.findByInvoiceId(i.getId()).map(x -> x.getStatus() == RequestStatus.PENDING).orElse(false))
