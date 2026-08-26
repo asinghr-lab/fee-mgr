@@ -19,7 +19,7 @@
 		<div th:if="${dashboard}">
 			<div class="row g-3">
 				<div class="col-md-4">
-					<div class="card shadow-sm">
+					<div class="card bg-warning shadow-sm">
 						<div class="card-body">
 							<div class="text-muted">Today's Collection</div>
 							<h3 th:text="${'₹ ' + #numbers.formatDecimal(dashboard.collection.today,1,2)}"></h3>
@@ -27,7 +27,7 @@
 					</div>
 				</div>
 				<div class="col-md-4">
-					<div class="card shadow-sm">
+					<div class="card bg-success  shadow-sm">
 						<div class="card-body">
 							<div class="text-muted">Current Month's Collection</div>
 							<h3 th:text="${'₹ ' + #numbers.formatDecimal(dashboard.collection.currentMonth,1,2)}"></h3>
@@ -35,7 +35,7 @@
 					</div>
 				</div>
 				<div class="col-md-4">
-					<div class="card shadow-sm">
+					<div class="card bg-info shadow-sm">
 						<div class="card-body">
 							<div class="text-muted">Academic YTD Collection</div>
 							<h3 th:text="${'₹ ' + #numbers.formatDecimal(dashboard.collection.academicYtd,1,2)}"></h3>
@@ -45,7 +45,7 @@
 			</div>
 			<div class="row g-3 mt-2">
 				<div class="col-md-3">
-					<div class="card">
+					<div class="card bg-secondary">
 						<div class="card-body">
 							<div class="text-muted">Outstanding / Due</div>
 							<h4 th:text="${'₹ ' + #numbers.formatDecimal(dashboard.outstanding,1,2)}"></h4>
@@ -53,7 +53,7 @@
 					</div>
 				</div>
 				<div class="col-md-3">
-					<div class="card">
+					<div class="card bg-secondary">
 						<div class="card-body">
 							<div class="text-muted">Ledger Surplus</div>
 							<h4 th:text="${'₹ ' + #numbers.formatDecimal(dashboard.ledgerSurplus,1,2)}"></h4>
@@ -61,7 +61,7 @@
 					</div>
 				</div>
 				<div class="col-md-3">
-					<div class="card">
+					<div class="card bg-secondary">
 						<div class="card-body">
 							<div class="text-muted">Allocation Pending</div>
 							<h4 th:text="${'₹ ' + #numbers.formatDecimal(dashboard.allocationPending,1,2)}"></h4>
@@ -69,7 +69,7 @@
 					</div>
 				</div>
 				<div class="col-md-3">
-					<div class="card">
+					<div class="card bg-secondary">
 						<div class="card-body">
 							<div class="text-muted">Issued Invoices</div>
 							<h4 th:text="${dashboard.invoiceSummary.count}"></h4>

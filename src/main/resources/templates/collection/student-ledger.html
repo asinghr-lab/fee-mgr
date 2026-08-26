@@ -1,8 +1,154 @@
-<!DOCTYPE html><html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{fragments/layout}"><head><title>Student Ledger</title></head><body><div layout:fragment="content"><div th:replace="~{fragments/alerts :: alerts}"></div>
-<div class="d-flex justify-content-between align-items-center mb-3"><h2><i class="bi bi-journal-text"></i> Student Ledger</h2><div class="btn-group"><a class="btn btn-outline-primary" th:href="@{'/ui/billing/invoice-generation?admissionNumber='+${ledger.admissionNumber}}">Generate Invoice</a><a class="btn btn-primary" th:href="@{'/ui/collection/collect?admissionNumber='+${ledger.admissionNumber}}">Collect Payment</a></div></div>
-<div class="card mb-3"><div class="card-body"><h5 th:text="${ledger.admissionNumber+' - '+ledger.studentName}"></h5><div th:text="${'Grade: '+ledger.grade}"></div></div></div>
-<div class="row g-3 mb-3"><div class="col-md-2"><div class="card"><div class="card-body"><small>Invoices Issued</small><h5 th:text="${ledger.summary.invoicesIssued}"></h5></div></div></div><div class="col-md-2"><div class="card"><div class="card-body"><small>Payments</small><h5 th:text="${ledger.summary.paymentsReceived}"></h5></div></div></div><div class="col-md-2"><div class="card"><div class="card-body"><small>Allocated</small><h5 th:text="${ledger.summary.paymentsAllocated}"></h5></div></div></div><div class="col-md-2"><div class="card"><div class="card-body"><small>Due</small><h5 th:text="${ledger.summary.ledgerDue}"></h5></div></div></div><div class="col-md-2"><div class="card"><div class="card-body"><small>Surplus</small><h5 th:text="${ledger.summary.ledgerSurplus}"></h5></div></div></div><div class="col-md-2"><div class="card"><div class="card-body"><small>Allocation Pending</small><h5 th:text="${ledger.summary.allocationPending}"></h5></div></div></div></div>
-<div class="card mb-3"><div class="card-header">Issued Invoices</div><div class="table-responsive"><table class="table"><thead><tr><th>Invoice</th><th>Billing</th><th>Net</th><th>Allocated</th><th>Outstanding</th><th>Status</th></tr></thead><tbody><tr th:each="i:${ledger.issuedInvoices}"><td><a th:href="@{'/ui/billing/invoices/'+${i.id}}" th:text="${i.invoiceNumber}"></a></td><td th:text="${i.billingYear + (i.billingMonth != null ? '-'+i.billingMonth : '')}"></td><td th:text="${i.netAmount}"></td><td th:text="${i.allocatedAmount}"></td><td th:text="${i.outstandingAmount}"></td><td th:text="${i.status}"></td></tr></tbody></table></div></div>
-<div class="card mb-3"><div class="card-header">Payments Received</div><div class="table-responsive"><table class="table"><thead><tr><th>Receipt</th><th>Date</th><th>Amount</th><th>Allocated</th><th>Unallocated</th></tr></thead><tbody><tr th:each="p:${ledger.payments}"><td><a th:href="@{'/ui/collection/payments/'+${p.id}}" th:text="${p.receiptNumber}"></a></td><td th:text="${p.paymentDate}"></td><td th:text="${p.amount}"></td><td th:text="${p.allocatedAmount}"></td><td th:text="${p.unallocatedAmount}"></td></tr></tbody></table></div></div>
-<div class="card mb-3"><div class="card-header">Cancelled Invoices</div><div class="table-responsive"><table class="table"><thead><tr><th>Invoice</th><th>Amount</th><th>Generated</th><th>Replacement</th></tr></thead><tbody><tr th:each="i:${ledger.cancelledInvoices}"><td><a th:href="@{'/ui/billing/invoices/'+${i.id}}" th:text="${i.invoiceNumber}"></a></td><td th:text="${i.netAmount}"></td><td th:text="${i.generationDate}"></td><td th:text="${i.replacementInvoiceId}"></td></tr></tbody></table></div></div>
-<div class="card"><div class="card-header d-flex justify-content-between"><span>Academic-Year YTD Fee-Component Report</span><a class="btn btn-sm btn-outline-primary" th:href="@{'/ui/reporting/student/'+${ledger.studentId}+'/ytd'}">View Report</a></div></div></div></body></html>
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{fragments/layout}">
+
+<head>
+	<title>Student Ledger</title>
+</head>
+
+<body>
+	<div layout:fragment="content">
+		<div th:replace="~{fragments/alerts :: alerts}"></div>
+		<div class="d-flex justify-content-between align-items-center mb-3">
+			<h2><i class="bi bi-journal-text"></i> Student Ledger</h2>
+			<div class="btn-group"><a class="btn btn-outline-primary"
+					th:href="@{'/ui/billing/invoice-generation?admissionNumber='+${ledger.admissionNumber}}">Generate
+					Invoice</a><a class="btn btn-primary"
+					th:href="@{'/ui/collection/collect?admissionNumber='+${ledger.admissionNumber}}">Collect Payment</a>
+			</div>
+		</div>
+		<div class="card mb-3">
+			<div class="card-body">
+				<h5 th:text="${ledger.admissionNumber+' - '+ledger.studentName}"></h5>
+				<div th:text="${'Grade: '+ledger.grade}"></div>
+			</div>
+		</div>
+		<div class="row g-3 mb-3">
+			<div class="col-md-2">
+				<div class="card">
+					<div class="card-body"><small>Invoices Issued</small>
+						<h5 th:text="${ledger.summary.invoicesIssued}"></h5>
+					</div>
+				</div>
+			</div>
+			<div class="col-md-2">
+				<div class="card">
+					<div class="card-body"><small>Payments</small>
+						<h5 th:text="${ledger.summary.paymentsReceived}"></h5>
+					</div>
+				</div>
+			</div>
+			<div class="col-md-2">
+				<div class="card">
+					<div class="card-body"><small>Allocated</small>
+						<h5 th:text="${ledger.summary.paymentsAllocated}"></h5>
+					</div>
+				</div>
+			</div>
+			<div class="col-md-2">
+				<div class="card">
+					<div class="card-body"><small>Due</small>
+						<h5 th:text="${ledger.summary.ledgerDue}"></h5>
+					</div>
+				</div>
+			</div>
+			<div class="col-md-2">
+				<div class="card">
+					<div class="card-body"><small>Surplus</small>
+						<h5 th:text="${ledger.summary.ledgerSurplus}"></h5>
+					</div>
+				</div>
+			</div>
+			<div class="col-md-2">
+				<div class="card">
+					<div class="card-body"><small>Allocation Pending</small>
+						<h5 th:text="${ledger.summary.allocationPending}"></h5>
+					</div>
+				</div>
+			</div>
+		</div>
+		<div class="card mb-3">
+			<div class="card-header">Issued Invoices</div>
+			<div class="table-responsive">
+				<table class="table">
+					<thead>
+						<tr>
+							<th>Invoice</th>
+							<th>Billing</th>
+							<th>Net</th>
+							<th>Allocated</th>
+							<th>Outstanding</th>
+							<th>Status</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr th:each="i:${ledger.issuedInvoices}">
+							<td><a th:href="@{'/ui/billing/invoices/'+${i.id}}" th:text="${i.invoiceNumber}"></a></td>
+							<td th:text="${i.billingYear + (i.billingMonth != null ? '-'+i.billingMonth : '')}"></td>
+							<td th:text="${i.netAmount}"></td>
+							<td th:text="${i.allocatedAmount}"></td>
+							<td th:text="${i.outstandingAmount}"></td>
+							<td th:text="${i.status}"></td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+		</div>
+		<div class="card mb-3">
+			<div class="card-header">Payments Received</div>
+			<div class="table-responsive">
+				<table class="table">
+					<thead>
+						<tr>
+							<th>Receipt</th>
+							<th>Date</th>
+							<th>Amount</th>
+							<th>Allocated</th>
+							<th>Unallocated</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr th:each="p:${ledger.payments}">
+							<td><a th:href="@{'/ui/collection/payments/'+${p.id}}" th:text="${p.receiptNumber}"></a>
+							</td>
+							<td th:text="${p.paymentDate}"></td>
+							<td th:text="${p.amount}"></td>
+							<td th:text="${p.allocatedAmount}"></td>
+							<td th:text="${p.unallocatedAmount}"></td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+		</div>
+		<div class="card mb-3">
+			<div class="card-header">Cancelled Invoices</div>
+			<div class="table-responsive">
+				<table class="table">
+					<thead>
+						<tr>
+							<th>Invoice</th>
+							<th>Amount</th>
+							<th>Generated</th>
+							<th>Replacement</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr th:each="i:${ledger.cancelledInvoices}">
+							<td><a th:href="@{'/ui/billing/invoices/'+${i.id}}" th:text="${i.invoiceNumber}"></a></td>
+							<td th:text="${i.netAmount}"></td>
+							<td th:text="${i.generationDate}"></td>
+							<td th:text="${i.replacementInvoiceId}"></td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+		</div>
+		<div class="card">
+			<div class="card-header d-flex justify-content-between"><span>Academic-Year YTD Fee-Component
+					Report</span><a class="btn btn-sm btn-outline-primary"
+					th:href="@{'/ui/reporting/student/'+${ledger.studentId}+'/ytd'}">View Report</a></div>
+		</div>
+	</div>
+</body>
+
+</html>

@@ -1,10 +1,77 @@
-<!DOCTYPE html><html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{fragments/layout}">
-<head><title>Collect Payment</title></head><body><div layout:fragment="content"><div th:replace="~{fragments/alerts :: alerts}"></div><h2 class="mb-3"><i class="bi bi-cash-coin"></i> Collect Payment</h2>
-<form method="post" th:action="@{/ui/collection/payments}"><div class="card mb-3"><div class="card-body row g-3">
-<div class="col-md-4"><label class="form-label">Admission Number</label><div class="input-group"><input class="form-control" name="admissionNumber" th:value="${admissionNumber}" required><button class="btn btn-outline-secondary" type="submit" formaction="/ui/collection/collect" formmethod="get">Load Ledger</button></div></div>
-<div class="col-md-3"><label class="form-label">Amount</label><input class="form-control" type="number" step="0.01" min="0.01" name="amount" required></div><div class="col-md-2"><label class="form-label">Payment Date</label><input class="form-control" type="date" name="paymentDate" th:value="${paymentDate}" required></div><div class="col-md-3"><label class="form-label">Payment Method</label><select class="form-select" name="paymentMethod" required><option th:each="m:${methods}" th:value="${m}" th:text="${m}"></option></select></div>
-<div class="col-md-4"><label class="form-label">Reference Number</label><input class="form-control" name="referenceNumber"></div><div class="col-md-8"><label class="form-label">Remarks</label><input class="form-control" name="remarks"></div></div></div>
-<div th:if="${ledger != null}" class="card mb-3"><div class="card-header">Eligible Issued Invoices</div><div class="table-responsive"><table class="table mb-0"><thead><tr><th>Allocate</th><th>Invoice</th><th>Billing</th><th>Net</th><th>Outstanding</th><th>Allocation</th></tr></thead><tbody>
-<tr th:each="i:${ledger.issuedInvoices}" th:if="${i.outstandingAmount.signum()>0}"><td><input type="hidden" name="invoiceId" th:value="${i.id}"><span class="text-muted">Optional</span></td><td th:text="${i.invoiceNumber}"></td><td th:text="${i.billingYear + (i.billingMonth != null ? '-'+i.billingMonth : '')}"></td><td th:text="${i.netAmount}"></td><td th:text="${i.outstandingAmount}"></td><td><input class="form-control" type="number" step="0.01" min="0" name="allocationAmount"></td></tr>
-<tr th:if="${#lists.isEmpty(ledger.issuedInvoices)}"><td colspan="6" class="text-muted text-center">No issued invoices available for allocation.</td></tr></tbody></table></div></div>
-<div class="d-flex justify-content-end gap-2"><a class="btn btn-secondary" th:href="@{/ui/collection/payments}">Cancel</a><button class="btn btn-primary" type="submit">Record Payment</button></div></form></div></body></html>
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{fragments/layout}">
+
+<head>
+	<title>Collect Payment</title>
+</head>
+
+<body>
+	<div layout:fragment="content">
+		<div th:replace="~{fragments/alerts :: alerts}"></div>
+		<h2 class="mb-3"><i class="bi bi-cash-coin"></i> Collect Payment</h2>
+		<form method="post" th:action="@{/ui/collection/payments}">
+			<div class="card mb-3">
+				<div class="card-body row g-3">
+					<div class="col-md-4"><label class="form-label">Admission Number</label>
+						<div class="input-group"><input class="form-control" name="admissionNumber"
+								th:value="${admissionNumber}" required><button class="btn btn-outline-secondary"
+								type="submit" formaction="/ui/collection/collect" formmethod="get">Load Ledger</button>
+						</div>
+					</div>
+					<div class="col-md-3"><label class="form-label">Amount</label><input class="form-control"
+							type="number" step="0.01" min="0.01" name="amount" required></div>
+					<div class="col-md-2"><label class="form-label">Payment Date</label><input class="form-control"
+							type="date" name="paymentDate" th:value="${paymentDate}" required></div>
+					<div class="col-md-3"><label class="form-label">Payment Method</label><select class="form-select"
+							name="paymentMethod" required>
+							<option th:each="m:${methods}" th:value="${m}" th:text="${m}"></option>
+						</select></div>
+					<div class="col-md-4"><label class="form-label">Reference Number</label><input class="form-control"
+							name="referenceNumber"></div>
+					<div class="col-md-8"><label class="form-label">Remarks</label><input class="form-control"
+							name="remarks"></div>
+				</div>
+			</div>
+			<div th:if="${ledger != null}" class="card mb-3">
+				<div class="card-header">Eligible Issued Invoices</div>
+				<div class="table-responsive">
+					<table class="table mb-0">
+						<thead>
+							<tr>
+								<th>Allocate</th>
+								<th>Invoice</th>
+								<th>Billing</th>
+								<th>Net</th>
+								<th>Outstanding</th>
+								<th>Allocation</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr th:each="i:${ledger.issuedInvoices}" th:if="${i.outstandingAmount.signum()>0}">
+								<td><input type="hidden" name="invoiceId" th:value="${i.id}"><span
+										class="text-muted">Optional</span></td>
+								<td th:text="${i.invoiceNumber}"></td>
+								<td th:text="${i.billingYear + (i.billingMonth != null ? '-'+i.billingMonth : '')}">
+								</td>
+								<td th:text="${i.netAmount}"></td>
+								<td th:text="${i.outstandingAmount}"></td>
+								<td><input class="form-control" type="number" step="0.01" min="0"
+										name="allocationAmount"></td>
+							</tr>
+							<tr th:if="${#lists.isEmpty(ledger.issuedInvoices)}">
+								<td colspan="6" class="text-muted text-center">No issued invoices available for
+									allocation.</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+			</div>
+			<div class="d-flex justify-content-end gap-2"><a class="btn btn-secondary"
+					th:href="@{/ui/collection/payments}">Cancel</a><button class="btn btn-primary" type="submit">Record
+					Payment</button></div>
+		</form>
+	</div>
+</body>
+
+</html>

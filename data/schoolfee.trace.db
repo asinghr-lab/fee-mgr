@@ -38,3 +38,53 @@ org.h2.jdbc.JdbcSQLSyntaxErrorException: Syntax error in SQL statement "\000d\00
 
     alter table if exists receipt_sequences 
        add constraint uk_receipt_sequence_period unique (year, month) [42001-240]
+2026-08-24 21:25:51.305686+05:30 jdbc[3]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Syntax error in SQL statement "\000d\000a    alter table if exists receipt_sequences \000d\000a       add constraint uk_receipt_sequence_period unique ([*]year, month)"; expected "identifier"; SQL statement:
+
+    alter table if exists receipt_sequences 
+       add constraint uk_receipt_sequence_period unique (year, month) [42001-240]
+2026-08-25 08:22:33.758786+05:30 jdbc[3]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Syntax error in SQL statement "\000d\000a    alter table if exists receipt_sequences \000d\000a       add constraint uk_receipt_sequence_period unique ([*]year, month)"; expected "identifier"; SQL statement:
+
+    alter table if exists receipt_sequences 
+       add constraint uk_receipt_sequence_period unique (year, month) [42001-240]
+2026-08-26 11:02:06.713959+05:30 jdbc[3]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Syntax error in SQL statement "\000d\000a    alter table if exists receipt_sequences \000d\000a       add constraint uk_receipt_sequence_period unique ([*]year, month)"; expected "identifier"; SQL statement:
+
+    alter table if exists receipt_sequences 
+       add constraint uk_receipt_sequence_period unique (year, month) [42001-240]
+2026-08-26 11:23:23.751613+05:30 jdbc[3]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Syntax error in SQL statement "\000d\000a    alter table if exists receipt_sequences \000d\000a       add constraint uk_receipt_sequence_period unique ([*]year, month)"; expected "identifier"; SQL statement:
+
+    alter table if exists receipt_sequences 
+       add constraint uk_receipt_sequence_period unique (year, month) [42001-240]
+2026-08-26 12:08:47.354646+05:30 jdbc[3]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Syntax error in SQL statement "\000d\000a    alter table if exists receipt_sequences \000d\000a       add constraint uk_receipt_sequence_period unique ([*]year, month)"; expected "identifier"; SQL statement:
+
+    alter table if exists receipt_sequences 
+       add constraint uk_receipt_sequence_period unique (year, month) [42001-240]
+2026-08-26 21:41:41.027627+05:30 jdbc[3]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Syntax error in SQL statement "\000d\000a    alter table if exists receipt_sequences \000d\000a       add constraint uk_receipt_sequence_period unique ([*]year, month)"; expected "identifier"; SQL statement:
+
+    alter table if exists receipt_sequences 
+       add constraint uk_receipt_sequence_period unique (year, month) [42001-240]
+2026-08-26 21:45:49.872193+05:30 jdbc[3]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Syntax error in SQL statement "\000d\000a    alter table if exists receipt_sequences \000d\000a       add constraint uk_receipt_sequence_period unique ([*]year, month)"; expected "identifier"; SQL statement:
+
+    alter table if exists receipt_sequences 
+       add constraint uk_receipt_sequence_period unique (year, month) [42001-240]
+2026-08-26 21:58:23.878432+05:30 jdbc[3]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Syntax error in SQL statement "\000d\000a    alter table if exists receipt_sequences \000d\000a       add constraint uk_receipt_sequence_period unique ([*]year, month)"; expected "identifier"; SQL statement:
+
+    alter table if exists receipt_sequences 
+       add constraint uk_receipt_sequence_period unique (year, month) [42001-240]
+2026-08-26 22:16:20.034796+05:30 jdbc[3]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Syntax error in SQL statement "\000d\000a    alter table if exists receipt_sequences \000d\000a       add constraint uk_receipt_sequence_period unique ([*]year, month)"; expected "identifier"; SQL statement:
+
+    alter table if exists receipt_sequences 
+       add constraint uk_receipt_sequence_period unique (year, month) [42001-240]
+2026-08-26 22:20:46.062429+05:30 jdbc[3]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Syntax error in SQL statement "\000d\000a    alter table if exists receipt_sequences \000d\000a       add constraint uk_receipt_sequence_period unique ([*]year, month)"; expected "identifier"; SQL statement:
+
+    alter table if exists receipt_sequences 
+       add constraint uk_receipt_sequence_period unique (year, month) [42001-240]

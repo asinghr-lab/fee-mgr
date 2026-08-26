@@ -49,9 +49,11 @@ public class CollectionWebController {
                          @RequestParam PaymentMethod paymentMethod,@RequestParam(required=false) String referenceNumber,
                          @RequestParam(required=false) String remarks,@RequestParam(name="invoiceId",required=false) List<Long> invoiceIds,
                          @RequestParam(name="allocationAmount",required=false) List<BigDecimal> allocationAmounts,RedirectAttributes ra){
+    	System.out.println("inside create !!");
         try{
             List<PaymentAllocationRequest> alloc=new ArrayList<>();
-            if(invoiceIds!=null&&allocationAmounts!=null) for(int i=0;i<Math.min(invoiceIds.size(),allocationAmounts.size());i++)
+            if(invoiceIds!=null&&allocationAmounts!=null) 
+            	for(int i=0;i<Math.min(invoiceIds.size(),allocationAmounts.size());i++)
                 if(invoiceIds.get(i)!=null&&allocationAmounts.get(i)!=null&&allocationAmounts.get(i).signum()>0) alloc.add(new PaymentAllocationRequest(invoiceIds.get(i),allocationAmounts.get(i)));
             var p=payments.createPayment(new CollectionRequests.PaymentCreateRequest(admissionNumber,amount,paymentDate,paymentMethod,referenceNumber,remarks,alloc));
             ra.addFlashAttribute("success","Payment recorded. Receipt: "+p.getReceiptNumber());
@@ -61,9 +63,11 @@ public class CollectionWebController {
 
     @PostMapping("/payments/{id}/allocations")
     public String allocate(@PathVariable long id,@RequestParam(name="invoiceId") List<Long> invoiceIds,@RequestParam(name="allocationAmount") List<BigDecimal> amounts,RedirectAttributes ra){
+    	System.out.println("inside allocate !!");
         try{
             List<PaymentAllocationRequest> req=new ArrayList<>();
-            for(int i=0;i<Math.min(invoiceIds.size(),amounts.size());i++) req.add(new PaymentAllocationRequest(invoiceIds.get(i),amounts.get(i)));
+            for(int i=0;i<Math.min(invoiceIds.size(),amounts.size());i++) 
+            	req.add(new PaymentAllocationRequest(invoiceIds.get(i),amounts.get(i)));
             payments.allocatePayment(new CollectionRequests.AllocatePaymentRequest(id,req));
             ra.addFlashAttribute("success","Payment allocation saved.");
         }catch(RuntimeException e){ra.addFlashAttribute("error",e.getMessage());}
