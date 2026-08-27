@@ -18,7 +18,7 @@
                 <thead><tr><th>Student</th><th class="text-end">Monthly Due</th><th class="text-end">Collected</th><th class="text-end">Outstanding</th><th class="text-end">Allocation Pending</th></tr></thead>
                 <tbody>
                 <tr th:each="s : ${report.students.items}">
-                    <td><a th:href="@{/ui/collection/student-ledger/{admissionNumber}(admissionNumber=${s.admissionNumber})}" th:text="${s.studentName}"></a></td>
+                    <td><a th:href="@{/ui/billing/monthly-reports/students/{studentId}(studentId=${s.studentId},academicYearId=${report.academicYearId},gradeId=${report.gradeId},returnBillingMonth=${report.billingMonth},returnBefore=${report.requestBefore},returnAfter=${report.requestAfter})}" th:text="${s.studentName}"></a></td>
                     <td class="text-end" th:text="${'₹ ' + #numbers.formatDecimal(s.monthlyDue,1,2)}"></td>
                     <td class="text-end" th:text="${'₹ ' + #numbers.formatDecimal(s.collected,1,2)}"></td>
                     <td class="text-end fw-semibold" th:text="${'₹ ' + #numbers.formatDecimal(s.outstanding,1,2)}"></td>

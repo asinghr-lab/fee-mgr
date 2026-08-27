@@ -44,4 +44,11 @@ public class MonthlyReportRestController {
                                                   @RequestParam(required = false) String after) {
         return service.gradeDetail(academicYearId, gradeId, billingMonth, before, after);
     }
+    @GetMapping("/students/{studentId}")
+    public StudentCollectionReport studentReport(@PathVariable Long studentId,
+                                                 @RequestParam Long academicYearId,
+                                                 @RequestParam Long gradeId) {
+        return service.studentReport(academicYearId, gradeId, studentId, null, null, null);
+    }
+
 }

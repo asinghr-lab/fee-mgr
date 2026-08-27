@@ -128,7 +128,66 @@ public class MonthlyReportApplicationService {
 
         return new GradeCollectionDetailPage(summary.academicYearId(), summary.academicYear(), gradeId, grade.grade(),
                 summary.billingYear(), summary.billingMonth(), summary.billingMonthName(), page,
-                grade.monthlyDue(), grade.collected(), grade.outstanding(), grade.allocationPending());
+                grade.monthlyDue(), grade.collected(), grade.outstanding(), grade.allocationPending(), before, after);
+    }
+
+    public StudentCollectionReport studentReport(Long academicYearId, Long gradeId, Long studentId,
+                                                 Integer returnBillingMonth, String returnBefore, String returnAfter) {
+        AcademicYear year = academicYear(academicYearId);
+        if (studentId == null) throw new IllegalArgumentException("Student is required.");
+        if (gradeId == null) throw new IllegalArgumentException("Grade is required.");
+
+        StudentIdentity identity = repository.studentIdentity(studentId)
+                .orElseThrow(() -> new IllegalArgumentException("Student not found."));
+        String gradeName = repository.gradeName(gradeId).orElse(null);
+        if (gradeName == null) {
+            throw new IllegalArgumentException("Grade not found.");
+        }
+        if (!repository.studentBelongsToGradeInAcademicYear(studentId, academicYearId, gradeId)) {
+            throw new IllegalArgumentException("Student does not belong to the selected grade for this academic year.");
+        }
+
+        LocalDate start = year.getStartDate();
+        LocalDate end = year.getEndDate();
+        Map<String, StudentCollectionMonth> values = new LinkedHashMap<>();
+        for (MonthOption option : months(year.getId())) {
+            int m = option.value();
+            int y = billingYear(year, m);
+            values.put(y + "-" + m, new StudentCollectionMonth(y, m, option.name(), ZERO, ZERO, ZERO, ZERO, ZERO));
+        }
+
+        for (StudentMonthlyAggregate r : repository.studentMonthlyInvoices(studentId, academicYearId, InvoiceStatus.ISSUED)) {
+            String key = r.billingYear() + "-" + r.billingMonth();
+            StudentCollectionMonth old = values.get(key);
+            if (old != null) {
+                BigDecimal gross = money(r.monthlyInvoiced());
+                BigDecimal discounts = money(r.discounts());
+                BigDecimal net = money(r.invoicedNet());
+                values.put(key, new StudentCollectionMonth(old.billingYear(), old.billingMonth(), old.monthName(),
+                        gross, discounts, net, old.collected(), net.subtract(old.collected())));
+            }
+        }
+        for (StudentPaymentMonthlyAggregate r : repository.studentPaymentsByMonth(studentId, start, end)) {
+            String key = r.paymentYear() + "-" + r.paymentMonth();
+            StudentCollectionMonth old = values.get(key);
+            if (old != null) {
+                BigDecimal collected = money(r.collected());
+                values.put(key, new StudentCollectionMonth(old.billingYear(), old.billingMonth(), old.monthName(),
+                        old.monthlyInvoiced(), old.discounts(), old.invoicedNet(), collected, old.invoicedNet().subtract(collected)));
+            }
+        }
+
+        List<StudentCollectionMonth> monthRows = new ArrayList<>(values.values());
+        BigDecimal totalGross = monthRows.stream().map(StudentCollectionMonth::monthlyInvoiced).reduce(ZERO, BigDecimal::add);
+        BigDecimal totalDiscounts = monthRows.stream().map(StudentCollectionMonth::discounts).reduce(ZERO, BigDecimal::add);
+        BigDecimal totalNet = monthRows.stream().map(StudentCollectionMonth::invoicedNet).reduce(ZERO, BigDecimal::add);
+        BigDecimal totalCollected = monthRows.stream().map(StudentCollectionMonth::collected).reduce(ZERO, BigDecimal::add);
+        BigDecimal totalOutstanding = totalNet.subtract(totalCollected);
+
+        String selectedGrade = repository.gradeName(gradeId).orElse(gradeName);
+        return new StudentCollectionReport(year.getId(), year.getName(), studentId, identity.admissionNumber(),
+                identity.studentName(), monthRows, totalGross, totalDiscounts, totalNet, totalCollected, totalOutstanding,
+                gradeId, selectedGrade, returnBillingMonth, returnBefore, returnAfter);
     }
 
     private StudentCollectionRow toStudentRow(StudentCollectionAggregate r) {

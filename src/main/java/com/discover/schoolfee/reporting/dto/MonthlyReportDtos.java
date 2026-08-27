@@ -62,7 +62,51 @@ public final class MonthlyReportDtos {
             BigDecimal totalMonthlyDue,
             BigDecimal totalCollected,
             BigDecimal totalOutstanding,
-            BigDecimal totalAllocationPending) {}
+            BigDecimal totalAllocationPending,
+            String requestBefore,
+            String requestAfter) {}
+
+    public record StudentMonthlyAggregate(
+            Integer billingYear,
+            Integer billingMonth,
+            BigDecimal monthlyInvoiced,
+            BigDecimal discounts,
+            BigDecimal invoicedNet) {}
+
+    public record StudentPaymentMonthlyAggregate(
+            Integer paymentYear,
+            Integer paymentMonth,
+            BigDecimal collected) {}
+
+    public record StudentCollectionMonth(
+            Integer billingYear,
+            Integer billingMonth,
+            String monthName,
+            BigDecimal monthlyInvoiced,
+            BigDecimal discounts,
+            BigDecimal invoicedNet,
+            BigDecimal collected,
+            BigDecimal outstanding) {}
+
+    public record StudentIdentity(String admissionNumber, String studentName) {}
+
+    public record StudentCollectionReport(
+            Long academicYearId,
+            String academicYear,
+            Long studentId,
+            String admissionNumber,
+            String studentName,
+            List<StudentCollectionMonth> months,
+            BigDecimal yearlyMonthlyInvoiced,
+            BigDecimal yearlyDiscounts,
+            BigDecimal yearlyInvoicedNet,
+            BigDecimal yearlyCollected,
+            BigDecimal yearlyOutstanding,
+            Long gradeId,
+            String grade,
+            Integer returnBillingMonth,
+            String returnBefore,
+            String returnAfter) {}
 
     public record CursorPage<T>(
             List<T> items,

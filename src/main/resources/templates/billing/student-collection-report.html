@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{fragments/layout}">
+<head><title>Student Collection Report</title></head>
+<body>
+<div layout:fragment="content">
+    <div th:replace="~{fragments/alerts :: alerts}"></div>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h2><i class="bi bi-person-vcard"></i> Student Collection Report</h2>
+            <div class="text-muted">
+                <strong>Student:</strong> <span th:text="${report.studentName}"></span>
+                <span class="ms-2">(<span th:text="${report.admissionNumber}"></span>)</span>
+                <span class="ms-3"><strong>Academic Year:</strong> <span th:text="${report.academicYear}"></span></span>
+            </div>
+        </div>
+        <a class="btn btn-outline-secondary"
+           th:href="@{/ui/billing/monthly-reports/grades/{gradeId}(gradeId=${report.gradeId},academicYearId=${report.academicYearId},billingMonth=${report.returnBillingMonth},before=${report.returnBefore},after=${report.returnAfter})}">
+            <i class="bi bi-arrow-left"></i> Back
+        </a>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-bordered table-sm mb-0 align-middle text-nowrap">
+                <thead class="table-light">
+                <tr>
+                    <th>Student</th>
+                    <th class="text-end" th:each="m : ${report.months}" th:text="${m.monthName}"></th>
+                    <th class="text-end">Yearly-Total</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr>
+                    <th>Monthly Invoiced</th>
+                    <td class="text-end" th:each="m : ${report.months}" th:text="${'₹ ' + #numbers.formatDecimal(m.monthlyInvoiced,1,2)}"></td>
+                    <td class="text-end fw-semibold" th:text="${'₹ ' + #numbers.formatDecimal(report.yearlyMonthlyInvoiced,1,2)}"></td>
+                </tr>
+                <tr>
+                    <th>Discounts</th>
+                    <td class="text-end" th:each="m : ${report.months}" th:text="${'₹ ' + #numbers.formatDecimal(m.discounts,1,2)}"></td>
+                    <td class="text-end fw-semibold" th:text="${'₹ ' + #numbers.formatDecimal(report.yearlyDiscounts,1,2)}"></td>
+                </tr>
+                <tr>
+                    <th>Invoiced-Net</th>
+                    <td class="text-end" th:each="m : ${report.months}" th:text="${'₹ ' + #numbers.formatDecimal(m.invoicedNet,1,2)}"></td>
+                    <td class="text-end fw-semibold" th:text="${'₹ ' + #numbers.formatDecimal(report.yearlyInvoicedNet,1,2)}"></td>
+                </tr>
+                <tr>
+                    <th>Collected</th>
+                    <td class="text-end" th:each="m : ${report.months}" th:text="${'₹ ' + #numbers.formatDecimal(m.collected,1,2)}"></td>
+                    <td class="text-end fw-semibold" th:text="${'₹ ' + #numbers.formatDecimal(report.yearlyCollected,1,2)}"></td>
+                </tr>
+                <tr>
+                    <th>Outstanding</th>
+                    <td class="text-end fw-semibold" th:each="m : ${report.months}" th:text="${'₹ ' + #numbers.formatDecimal(m.outstanding,1,2)}"></td>
+                    <td class="text-end fw-semibold" th:text="${'₹ ' + #numbers.formatDecimal(report.yearlyOutstanding,1,2)}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="card-footer text-muted small">
+            Monthly Invoiced is the original amount of non-cancelled monthly invoices before discounts.
+            Collected is all payments received from the student during each billing month, regardless of allocation.
+            Outstanding = Invoiced-Net − Collected.
+        </div>
+    </div>
+</div>
+</body>
+</html>

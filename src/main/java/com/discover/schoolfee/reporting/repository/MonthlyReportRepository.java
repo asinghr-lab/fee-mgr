@@ -206,4 +206,61 @@ public interface MonthlyReportRepository extends JpaRepository<Invoice, Long> {
                                 @Param("monthEnd") LocalDate monthEnd,
                                 @Param("date") LocalDateTime date,
                                 @Param("id") Long id);
+
+    @Query("""
+        select new com.discover.schoolfee.reporting.dto.MonthlyReportDtos$StudentMonthlyAggregate(
+            i.billingYear, i.billingMonth,
+            coalesce(sum(i.grossAmount), 0),
+            coalesce(sum(i.discountAmount), 0),
+            coalesce(sum(i.netAmount), 0)
+        )
+        from com.discover.schoolfee.billing.domain.Invoice i
+        where i.student.id = :studentId
+          and i.academicYear.id = :academicYearId
+          and i.status = :invoiceStatus
+          and i.frequency = com.discover.schoolfee.school.domain.FeeFrequency.MONTHLY
+          and i.billingMonth is not null
+        group by i.billingYear, i.billingMonth
+        order by i.billingYear, i.billingMonth
+        """)
+    List<StudentMonthlyAggregate> studentMonthlyInvoices(@Param("studentId") Long studentId,
+                                                          @Param("academicYearId") Long academicYearId,
+                                                          @Param("invoiceStatus") InvoiceStatus invoiceStatus);
+
+    @Query("""
+        select new com.discover.schoolfee.reporting.dto.MonthlyReportDtos$StudentPaymentMonthlyAggregate(
+            year(p.paymentDate), month(p.paymentDate), coalesce(sum(p.amount), 0)
+        )
+        from com.discover.schoolfee.collection.domain.Payment p
+        where p.student.id = :studentId
+          and p.paymentDate between :startDate and :endDate
+        group by year(p.paymentDate), month(p.paymentDate)
+        order by year(p.paymentDate), month(p.paymentDate)
+        """)
+    List<StudentPaymentMonthlyAggregate> studentPaymentsByMonth(@Param("studentId") Long studentId,
+                                                                  @Param("startDate") LocalDate startDate,
+                                                                  @Param("endDate") LocalDate endDate);
+
+    @Query("""
+        select new com.discover.schoolfee.reporting.dto.MonthlyReportDtos$StudentIdentity(
+            s.admissionNumber, concat(s.firstName, ' ', coalesce(s.lastName, ''))
+        )
+        from com.discover.schoolfee.school.domain.Student s
+        where s.id = :studentId
+        """)
+    java.util.Optional<StudentIdentity> studentIdentity(@Param("studentId") Long studentId);
+
+    @Query("""
+        select case when count(e) > 0 then true else false end
+        from com.discover.schoolfee.school.domain.StudentEnrollment e
+        where e.student.id = :studentId
+          and e.academicYear.id = :academicYearId
+          and e.grade.id = :gradeId
+        """)
+    boolean studentBelongsToGradeInAcademicYear(@Param("studentId") Long studentId,
+                                                 @Param("academicYearId") Long academicYearId,
+                                                 @Param("gradeId") Long gradeId);
+
+    @Query("select g.name from com.discover.schoolfee.school.domain.Grade g where g.id = :gradeId")
+    java.util.Optional<String> gradeName(@Param("gradeId") Long gradeId);
 }

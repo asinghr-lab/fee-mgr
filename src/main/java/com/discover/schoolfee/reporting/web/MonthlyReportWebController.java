@@ -31,10 +31,10 @@ public class MonthlyReportWebController {
                 : (years.isEmpty() ? null : years.get(0).id());
         Integer selectedMonth = billingMonth;
         if (selectedYear != null) {
-        	Integer selectedMonth1 = billingMonth;
+        	Integer selectedMonth1=selectedMonth;
             var months = service.months(selectedYear);
             if (selectedMonth == null || months.stream().noneMatch(m -> m.value().equals(selectedMonth))) {
-                selectedMonth1 = months.isEmpty() ? null : months.get(0).value();
+            	selectedMonth1 = months.isEmpty() ? null : months.get(0).value();
             }
         }
         model.addAttribute("years", years);
@@ -57,4 +57,17 @@ public class MonthlyReportWebController {
         model.addAttribute("report", service.gradeDetail(academicYearId, gradeId, billingMonth, before, after));
         return "billing/grade-collection-report";
     }
+    @GetMapping("/students/{studentId}")
+    public String studentReport(@PathVariable Long studentId,
+                                @RequestParam Long academicYearId,
+                                @RequestParam Long gradeId,
+                                @RequestParam(required = false) Integer returnBillingMonth,
+                                @RequestParam(required = false) String returnBefore,
+                                @RequestParam(required = false) String returnAfter,
+                                Model model) {
+        model.addAttribute("report", service.studentReport(academicYearId, gradeId, studentId,
+                returnBillingMonth, returnBefore, returnAfter));
+        return "billing/student-collection-report";
+    }
+
 }
