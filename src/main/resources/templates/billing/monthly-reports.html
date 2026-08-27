@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{fragments/layout}">
+<head><title>Monthly Reports</title></head>
+<body>
+<div layout:fragment="content">
+    <div th:replace="~{fragments/alerts :: alerts}"></div>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2><i class="bi bi-bar-chart-line"></i> Grade-wise Collection Report</h2>
+    </div>
+
+    <form class="row g-3 mb-4" method="get" th:action="@{/ui/billing/monthly-reports}">
+        <div class="col-md-4">
+            <label class="form-label">Academic Year</label>
+            <select class="form-select" name="academicYearId" onchange="this.form.submit()">
+                <option th:each="y : ${years}" th:value="${y.id}" th:selected="${y.id == selectedAcademicYearId}" th:text="${y.name}"></option>
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">Month</label>
+            <select class="form-select" name="billingMonth" onchange="this.form.submit()">
+                <option th:each="m : ${months}" th:value="${m.value}" th:selected="${m.value == selectedBillingMonth}" th:text="${m.name}"></option>
+            </select>
+        </div>
+    </form>
+
+    <div th:if="${report != null}" class="card shadow-sm">
+        <div class="card-header fw-bold">
+            <span th:text="${report.academicYear}"></span> — <span th:text="${report.billingMonthName}"></span>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle">
+                <thead>
+                <tr><th>Grade</th><th class="text-end">Monthly Due</th><th class="text-end">Collected</th><th class="text-end">Outstanding</th><th class="text-end">Allocation Pending</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="g : ${report.grades}"
+                    th:onclick="|window.location.href='@{/ui/billing/monthly-reports/grades/{gradeId}(gradeId=${g.gradeId},academicYearId=${report.academicYearId},billingMonth=${report.billingMonth})}'|"
+                    style="cursor:pointer">
+                    <td th:text="${g.grade}"></td>
+                    <td class="text-end" th:text="${'₹ ' + #numbers.formatDecimal(g.monthlyDue,1,2)}"></td>
+                    <td class="text-end" th:text="${'₹ ' + #numbers.formatDecimal(g.collected,1,2)}"></td>
+                    <td class="text-end fw-semibold" th:text="${'₹ ' + #numbers.formatDecimal(g.outstanding,1,2)}"></td>
+                    <td class="text-end" th:text="${'₹ ' + #numbers.formatDecimal(g.allocationPending,1,2)}"></td>
+                </tr>
+                </tbody>
+                <tfoot class="table-light fw-bold">
+                <tr><td>Total</td><td class="text-end" th:text="${'₹ ' + #numbers.formatDecimal(report.totalMonthlyDue,1,2)}"></td><td class="text-end" th:text="${'₹ ' + #numbers.formatDecimal(report.totalCollected,1,2)}"></td><td class="text-end" th:text="${'₹ ' + #numbers.formatDecimal(report.totalOutstanding,1,2)}"></td><td class="text-end" th:text="${'₹ ' + #numbers.formatDecimal(report.totalAllocationPending,1,2)}"></td></tr>
+                </tfoot>
+            </table>
+        </div>
+        <div class="card-footer text-muted small">Click anywhere on a grade row to view student-level collection details.</div>
+    </div>
+</div>
+</body>
+</html>

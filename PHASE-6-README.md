@@ -30,3 +30,35 @@ Built on the immutable Phase 5 baseline.
 - `/ui/reporting/invoices`
 
 Calendar-Year YTD reporting is intentionally not included. Academic-Year reporting is the only YTD report in Phase 6.
+
+## Monthly Reports Enhancement
+
+The Phase 6 baseline has been extended with Billing > Monthly Reports:
+
+- Grade-wise monthly collection summary.
+- Student-level grade collection drill-down.
+- Academic Year and billing-month selectors.
+- Monthly Due based on non-cancelled ISSUED invoice net amounts for the selected billing month.
+- Collected based on allocations to those invoices.
+- Outstanding = Monthly Due - Collected, never below zero.
+- Allocation Pending based on currently unallocated payments for students in the grade.
+- Cancelled invoices are ignored.
+- Student-level First/Previous/Next timestamp-based pagination.
+- DTO-based Web and REST endpoints.
+- No fetch graphs and no multiple-bag fetching.
+
+## Monthly Reports Enhancement
+
+The Phase 6 baseline has been extended with Billing > Monthly Reports:
+
+- Grade-wise monthly collection summary.
+- Student-level grade collection drill-down.
+- Academic Year and billing-month selectors.
+- Monthly Due based on non-cancelled ISSUED invoice net amounts for the selected billing month.
+- Collected based on allocations to those invoices.
+- Outstanding = Monthly Due - Collected, never below zero.
+- Allocation Pending based on currently unallocated payments for students in the grade.
+- Cancelled invoices are ignored.
+- Student-level First/Previous/Next timestamp-based pagination.
+- DTO-based Web and REST endpoints.
+- No fetch graphs and no multiple-bag fetching.
