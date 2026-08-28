@@ -228,6 +228,28 @@ public interface MonthlyReportRepository extends JpaRepository<Invoice, Long> {
                                                           @Param("invoiceStatus") InvoiceStatus invoiceStatus);
 
     @Query("""
+        select new com.discover.schoolfee.reporting.dto.MonthlyReportDtos$StudentInvoiceFrequencyAggregate(
+            year(i.generationDate), month(i.generationDate), i.frequency,
+            coalesce(sum(i.grossAmount), 0),
+            coalesce(sum(i.discountAmount), 0)
+        )
+        from com.discover.schoolfee.billing.domain.Invoice i
+        where i.student.id = :studentId
+          and i.academicYear.id = :academicYearId
+          and i.status = :invoiceStatus
+          and i.frequency <> com.discover.schoolfee.school.domain.FeeFrequency.MONTHLY
+          and i.generationDate between :startDate and :endDate
+        group by year(i.generationDate), month(i.generationDate), i.frequency
+        order by year(i.generationDate), month(i.generationDate), i.frequency
+        """)
+    List<StudentInvoiceFrequencyAggregate> studentNonMonthlyInvoicesByGenerationMonth(
+            @Param("studentId") Long studentId,
+            @Param("academicYearId") Long academicYearId,
+            @Param("invoiceStatus") InvoiceStatus invoiceStatus,
+            @Param("startDate") LocalDate startDate,
+            @Param("endDate") LocalDate endDate);
+
+    @Query("""
         select new com.discover.schoolfee.reporting.dto.MonthlyReportDtos$StudentPaymentMonthlyAggregate(
             year(p.paymentDate), month(p.paymentDate), coalesce(sum(p.amount), 0)
         )

@@ -73,6 +73,13 @@ public final class MonthlyReportDtos {
             BigDecimal discounts,
             BigDecimal invoicedNet) {}
 
+    public record StudentInvoiceFrequencyAggregate(
+            Integer reportYear,
+            Integer reportMonth,
+            com.discover.schoolfee.school.domain.FeeFrequency frequency,
+            BigDecimal grossAmount,
+            BigDecimal discountAmount) {}
+
     public record StudentPaymentMonthlyAggregate(
             Integer paymentYear,
             Integer paymentMonth,
@@ -82,8 +89,16 @@ public final class MonthlyReportDtos {
             Integer billingYear,
             Integer billingMonth,
             String monthName,
-            BigDecimal monthlyInvoiced,
-            BigDecimal discounts,
+            BigDecimal oneTimeInvoices,
+            BigDecimal oneTimeDiscounts,
+            BigDecimal yearlyInvoices,
+            BigDecimal yearlyDiscounts,
+            BigDecimal halfYearlyInvoices,
+            BigDecimal halfYearlyDiscounts,
+            BigDecimal quarterlyInvoices,
+            BigDecimal quarterlyDiscounts,
+            BigDecimal monthlyInvoices,
+            BigDecimal monthlyDiscounts,
             BigDecimal invoicedNet,
             BigDecimal collected,
             BigDecimal outstanding) {}
@@ -97,8 +112,16 @@ public final class MonthlyReportDtos {
             String admissionNumber,
             String studentName,
             List<StudentCollectionMonth> months,
-            BigDecimal yearlyMonthlyInvoiced,
-            BigDecimal yearlyDiscounts,
+            BigDecimal yearlyOneTimeInvoices,
+            BigDecimal yearlyOneTimeDiscounts,
+            BigDecimal yearlyYearlyInvoices,
+            BigDecimal yearlyYearlyDiscounts,
+            BigDecimal yearlyHalfYearlyInvoices,
+            BigDecimal yearlyHalfYearlyDiscounts,
+            BigDecimal yearlyQuarterlyInvoices,
+            BigDecimal yearlyQuarterlyDiscounts,
+            BigDecimal yearlyMonthlyInvoices,
+            BigDecimal yearlyMonthlyDiscounts,
             BigDecimal yearlyInvoicedNet,
             BigDecimal yearlyCollected,
             BigDecimal yearlyOutstanding,

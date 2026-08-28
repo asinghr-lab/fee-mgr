@@ -153,41 +153,119 @@ public class MonthlyReportApplicationService {
         for (MonthOption option : months(year.getId())) {
             int m = option.value();
             int y = billingYear(year, m);
-            values.put(y + "-" + m, new StudentCollectionMonth(y, m, option.name(), ZERO, ZERO, ZERO, ZERO, ZERO));
+            values.put(y + "-" + m, emptyStudentCollectionMonth(y, m, option.name()));
         }
 
+        // Monthly invoices are attributed by their billing month.
         for (StudentMonthlyAggregate r : repository.studentMonthlyInvoices(studentId, academicYearId, InvoiceStatus.ISSUED)) {
             String key = r.billingYear() + "-" + r.billingMonth();
             StudentCollectionMonth old = values.get(key);
             if (old != null) {
-                BigDecimal gross = money(r.monthlyInvoiced());
-                BigDecimal discounts = money(r.discounts());
-                BigDecimal net = money(r.invoicedNet());
-                values.put(key, new StudentCollectionMonth(old.billingYear(), old.billingMonth(), old.monthName(),
-                        gross, discounts, net, old.collected(), net.subtract(old.collected())));
+                values.put(key, withMonthlyAmounts(old, money(r.monthlyInvoiced()), money(r.discounts())));
             }
         }
+
+        // All non-monthly invoices are attributed by invoice generation month.
+        for (StudentInvoiceFrequencyAggregate r : repository.studentNonMonthlyInvoicesByGenerationMonth(
+                studentId, academicYearId, InvoiceStatus.ISSUED, start, end)) {
+            String key = r.reportYear() + "-" + r.reportMonth();
+            StudentCollectionMonth old = values.get(key);
+            if (old != null) {
+                values.put(key, addFrequencyAmounts(old, r.frequency(), money(r.grossAmount()), money(r.discountAmount())));
+            }
+        }
+
+        // Payments are always attributed by payment date, regardless of allocation.
         for (StudentPaymentMonthlyAggregate r : repository.studentPaymentsByMonth(studentId, start, end)) {
             String key = r.paymentYear() + "-" + r.paymentMonth();
             StudentCollectionMonth old = values.get(key);
             if (old != null) {
                 BigDecimal collected = money(r.collected());
-                values.put(key, new StudentCollectionMonth(old.billingYear(), old.billingMonth(), old.monthName(),
-                        old.monthlyInvoiced(), old.discounts(), old.invoicedNet(), collected, old.invoicedNet().subtract(collected)));
+                values.put(key, withCollected(old, collected));
             }
         }
 
         List<StudentCollectionMonth> monthRows = new ArrayList<>(values.values());
-        BigDecimal totalGross = monthRows.stream().map(StudentCollectionMonth::monthlyInvoiced).reduce(ZERO, BigDecimal::add);
-        BigDecimal totalDiscounts = monthRows.stream().map(StudentCollectionMonth::discounts).reduce(ZERO, BigDecimal::add);
+        BigDecimal yearlyOneTimeInvoices = monthRows.stream().map(StudentCollectionMonth::oneTimeInvoices).reduce(ZERO, BigDecimal::add);
+        BigDecimal yearlyOneTimeDiscounts = monthRows.stream().map(StudentCollectionMonth::oneTimeDiscounts).reduce(ZERO, BigDecimal::add);
+        BigDecimal yearlyYearlyInvoices = monthRows.stream().map(StudentCollectionMonth::yearlyInvoices).reduce(ZERO, BigDecimal::add);
+        BigDecimal yearlyYearlyDiscounts = monthRows.stream().map(StudentCollectionMonth::yearlyDiscounts).reduce(ZERO, BigDecimal::add);
+        BigDecimal yearlyHalfYearlyInvoices = monthRows.stream().map(StudentCollectionMonth::halfYearlyInvoices).reduce(ZERO, BigDecimal::add);
+        BigDecimal yearlyHalfYearlyDiscounts = monthRows.stream().map(StudentCollectionMonth::halfYearlyDiscounts).reduce(ZERO, BigDecimal::add);
+        BigDecimal yearlyQuarterlyInvoices = monthRows.stream().map(StudentCollectionMonth::quarterlyInvoices).reduce(ZERO, BigDecimal::add);
+        BigDecimal yearlyQuarterlyDiscounts = monthRows.stream().map(StudentCollectionMonth::quarterlyDiscounts).reduce(ZERO, BigDecimal::add);
+        BigDecimal yearlyMonthlyInvoices = monthRows.stream().map(StudentCollectionMonth::monthlyInvoices).reduce(ZERO, BigDecimal::add);
+        BigDecimal yearlyMonthlyDiscounts = monthRows.stream().map(StudentCollectionMonth::monthlyDiscounts).reduce(ZERO, BigDecimal::add);
         BigDecimal totalNet = monthRows.stream().map(StudentCollectionMonth::invoicedNet).reduce(ZERO, BigDecimal::add);
         BigDecimal totalCollected = monthRows.stream().map(StudentCollectionMonth::collected).reduce(ZERO, BigDecimal::add);
         BigDecimal totalOutstanding = totalNet.subtract(totalCollected);
 
-        String selectedGrade = repository.gradeName(gradeId).orElse(gradeName);
         return new StudentCollectionReport(year.getId(), year.getName(), studentId, identity.admissionNumber(),
-                identity.studentName(), monthRows, totalGross, totalDiscounts, totalNet, totalCollected, totalOutstanding,
-                gradeId, selectedGrade, returnBillingMonth, returnBefore, returnAfter);
+                identity.studentName(), monthRows,
+                yearlyOneTimeInvoices, yearlyOneTimeDiscounts,
+                yearlyYearlyInvoices, yearlyYearlyDiscounts,
+                yearlyHalfYearlyInvoices, yearlyHalfYearlyDiscounts,
+                yearlyQuarterlyInvoices, yearlyQuarterlyDiscounts,
+                yearlyMonthlyInvoices, yearlyMonthlyDiscounts,
+                totalNet, totalCollected, totalOutstanding,
+                gradeId, gradeName, returnBillingMonth, returnBefore, returnAfter);
+    }
+
+    private StudentCollectionMonth emptyStudentCollectionMonth(int year, int month, String monthName) {
+        return new StudentCollectionMonth(year, month, monthName, ZERO, ZERO, ZERO, ZERO, ZERO, ZERO, ZERO, ZERO, ZERO, ZERO, ZERO, ZERO, ZERO);
+    }
+
+    private StudentCollectionMonth withMonthlyAmounts(StudentCollectionMonth old, BigDecimal gross, BigDecimal discounts) {
+        return rebuild(old, old.oneTimeInvoices(), old.oneTimeDiscounts(), old.yearlyInvoices(), old.yearlyDiscounts(),
+                old.halfYearlyInvoices(), old.halfYearlyDiscounts(), old.quarterlyInvoices(), old.quarterlyDiscounts(),
+                gross, discounts, old.collected());
+    }
+
+    private StudentCollectionMonth addFrequencyAmounts(StudentCollectionMonth old,
+                                                         com.discover.schoolfee.school.domain.FeeFrequency frequency,
+                                                         BigDecimal gross, BigDecimal discounts) {
+        BigDecimal oneTimeInvoices = old.oneTimeInvoices();
+        BigDecimal oneTimeDiscounts = old.oneTimeDiscounts();
+        BigDecimal yearlyInvoices = old.yearlyInvoices();
+        BigDecimal yearlyDiscounts = old.yearlyDiscounts();
+        BigDecimal halfYearlyInvoices = old.halfYearlyInvoices();
+        BigDecimal halfYearlyDiscounts = old.halfYearlyDiscounts();
+        BigDecimal quarterlyInvoices = old.quarterlyInvoices();
+        BigDecimal quarterlyDiscounts = old.quarterlyDiscounts();
+
+        switch (frequency) {
+            case ONE_TIME -> { oneTimeInvoices = oneTimeInvoices.add(gross); oneTimeDiscounts = oneTimeDiscounts.add(discounts); }
+            case ANNUAL -> { yearlyInvoices = yearlyInvoices.add(gross); yearlyDiscounts = yearlyDiscounts.add(discounts); }
+            case HALF_YEARLY -> { halfYearlyInvoices = halfYearlyInvoices.add(gross); halfYearlyDiscounts = halfYearlyDiscounts.add(discounts); }
+            case QUARTERLY -> { quarterlyInvoices = quarterlyInvoices.add(gross); quarterlyDiscounts = quarterlyDiscounts.add(discounts); }
+            case MONTHLY -> throw new IllegalArgumentException("Monthly frequency must be processed by billing month.");
+        }
+
+        return rebuild(old, oneTimeInvoices, oneTimeDiscounts, yearlyInvoices, yearlyDiscounts,
+                halfYearlyInvoices, halfYearlyDiscounts, quarterlyInvoices, quarterlyDiscounts,
+                old.monthlyInvoices(), old.monthlyDiscounts(), old.collected());
+    }
+
+    private StudentCollectionMonth withCollected(StudentCollectionMonth old, BigDecimal collected) {
+        return rebuild(old, old.oneTimeInvoices(), old.oneTimeDiscounts(), old.yearlyInvoices(), old.yearlyDiscounts(),
+                old.halfYearlyInvoices(), old.halfYearlyDiscounts(), old.quarterlyInvoices(), old.quarterlyDiscounts(),
+                old.monthlyInvoices(), old.monthlyDiscounts(), collected);
+    }
+
+    private StudentCollectionMonth rebuild(StudentCollectionMonth old,
+                                            BigDecimal oneTimeInvoices, BigDecimal oneTimeDiscounts,
+                                            BigDecimal yearlyInvoices, BigDecimal yearlyDiscounts,
+                                            BigDecimal halfYearlyInvoices, BigDecimal halfYearlyDiscounts,
+                                            BigDecimal quarterlyInvoices, BigDecimal quarterlyDiscounts,
+                                            BigDecimal monthlyInvoices, BigDecimal monthlyDiscounts,
+                                            BigDecimal collected) {
+        BigDecimal net = oneTimeInvoices.add(yearlyInvoices).add(halfYearlyInvoices).add(quarterlyInvoices).add(monthlyInvoices)
+                .subtract(oneTimeDiscounts).subtract(yearlyDiscounts).subtract(halfYearlyDiscounts)
+                .subtract(quarterlyDiscounts).subtract(monthlyDiscounts);
+        return new StudentCollectionMonth(old.billingYear(), old.billingMonth(), old.monthName(),
+                oneTimeInvoices, oneTimeDiscounts, yearlyInvoices, yearlyDiscounts,
+                halfYearlyInvoices, halfYearlyDiscounts, quarterlyInvoices, quarterlyDiscounts,
+                monthlyInvoices, monthlyDiscounts, net, collected, net.subtract(collected));
     }
 
     private StudentCollectionRow toStudentRow(StudentCollectionAggregate r) {
