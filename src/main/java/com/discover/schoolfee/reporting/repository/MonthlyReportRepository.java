@@ -285,4 +285,119 @@ public interface MonthlyReportRepository extends JpaRepository<Invoice, Long> {
 
     @Query("select g.name from com.discover.schoolfee.school.domain.Grade g where g.id = :gradeId")
     java.util.Optional<String> gradeName(@Param("gradeId") Long gradeId);
+
+    @Query("""
+        select new com.discover.schoolfee.reporting.dto.MonthlyReportDtos$YearlyGradeCollectionAggregate(
+            s.id,
+            s.admissionNumber,
+            concat(s.firstName, ' ', coalesce(s.lastName, '')),
+            coalesce((select sum(i.netAmount) from com.discover.schoolfee.billing.domain.Invoice i
+                      where i.student.id = s.id and i.status = :invoiceStatus
+                        and i.frequency = com.discover.schoolfee.school.domain.FeeFrequency.ONE_TIME
+                        and i.generationDate between :startDate and :endDate), 0),
+            coalesce((select sum(i.netAmount) from com.discover.schoolfee.billing.domain.Invoice i
+                      where i.student.id = s.id and i.status = :invoiceStatus
+                        and i.frequency = com.discover.schoolfee.school.domain.FeeFrequency.ANNUAL
+                        and i.generationDate between :startDate and :endDate), 0),
+            coalesce((select sum(i.netAmount) from com.discover.schoolfee.billing.domain.Invoice i
+                      where i.student.id = s.id and i.status = :invoiceStatus
+                        and i.frequency = com.discover.schoolfee.school.domain.FeeFrequency.HALF_YEARLY
+                        and i.generationDate between :startDate and :endDate), 0),
+            coalesce((select sum(i.netAmount) from com.discover.schoolfee.billing.domain.Invoice i
+                      where i.student.id = s.id and i.status = :invoiceStatus
+                        and i.frequency = com.discover.schoolfee.school.domain.FeeFrequency.QUARTERLY
+                        and i.generationDate between :startDate and :endDate), 0),
+            coalesce((select sum(i.netAmount) from com.discover.schoolfee.billing.domain.Invoice i
+                      where i.student.id = s.id and i.status = :invoiceStatus
+                        and i.frequency = com.discover.schoolfee.school.domain.FeeFrequency.MONTHLY
+                        and ((i.billingYear = :startYear and i.billingMonth >= :startMonth)
+                          or (i.billingYear = :endYear and i.billingMonth <= :endMonth))), 0),
+            coalesce((select sum(p.amount) from com.discover.schoolfee.collection.domain.Payment p
+                      where p.student.id = s.id and p.paymentDate between :startDate and :endDate), 0),
+            s.modifiedAt
+        )
+        from com.discover.schoolfee.school.domain.StudentEnrollment e
+        join e.student s
+        where e.academicYear.id = :academicYearId
+          and e.grade.id = :gradeId
+          and e.status = :enrollmentStatus
+          and e.enrollmentDate <= :endDate
+          and (:beforeDate is null or s.modifiedAt < :beforeDate or (s.modifiedAt = :beforeDate and s.id < :beforeId))
+        order by s.modifiedAt desc, s.id desc
+        """)
+    List<YearlyGradeCollectionAggregate> yearlyStudentsAfter(
+            @Param("academicYearId") Long academicYearId,
+            @Param("gradeId") Long gradeId,
+            @Param("enrollmentStatus") EnrollmentStatus enrollmentStatus,
+            @Param("invoiceStatus") InvoiceStatus invoiceStatus,
+            @Param("startDate") LocalDate startDate,
+            @Param("endDate") LocalDate endDate,
+            @Param("startYear") Integer startYear,
+            @Param("startMonth") Integer startMonth,
+            @Param("endYear") Integer endYear,
+            @Param("endMonth") Integer endMonth,
+            @Param("beforeDate") LocalDateTime beforeDate,
+            @Param("beforeId") Long beforeId,
+            Pageable pageable);
+
+    @Query("""
+        select new com.discover.schoolfee.reporting.dto.MonthlyReportDtos$YearlyGradeCollectionAggregate(
+            s.id, s.admissionNumber, concat(s.firstName, ' ', coalesce(s.lastName, '')),
+            coalesce((select sum(i.netAmount) from com.discover.schoolfee.billing.domain.Invoice i where i.student.id=s.id and i.status=:invoiceStatus and i.frequency=com.discover.schoolfee.school.domain.FeeFrequency.ONE_TIME and i.generationDate between :startDate and :endDate),0),
+            coalesce((select sum(i.netAmount) from com.discover.schoolfee.billing.domain.Invoice i where i.student.id=s.id and i.status=:invoiceStatus and i.frequency=com.discover.schoolfee.school.domain.FeeFrequency.ANNUAL and i.generationDate between :startDate and :endDate),0),
+            coalesce((select sum(i.netAmount) from com.discover.schoolfee.billing.domain.Invoice i where i.student.id=s.id and i.status=:invoiceStatus and i.frequency=com.discover.schoolfee.school.domain.FeeFrequency.HALF_YEARLY and i.generationDate between :startDate and :endDate),0),
+            coalesce((select sum(i.netAmount) from com.discover.schoolfee.billing.domain.Invoice i where i.student.id=s.id and i.status=:invoiceStatus and i.frequency=com.discover.schoolfee.school.domain.FeeFrequency.QUARTERLY and i.generationDate between :startDate and :endDate),0),
+            coalesce((select sum(i.netAmount) from com.discover.schoolfee.billing.domain.Invoice i where i.student.id=s.id and i.status=:invoiceStatus and i.frequency=com.discover.schoolfee.school.domain.FeeFrequency.MONTHLY and ((i.billingYear=:startYear and i.billingMonth>=:startMonth) or (i.billingYear=:endYear and i.billingMonth<=:endMonth))),0),
+            coalesce((select sum(p.amount) from com.discover.schoolfee.collection.domain.Payment p where p.student.id=s.id and p.paymentDate between :startDate and :endDate),0), s.modifiedAt)
+        from com.discover.schoolfee.school.domain.StudentEnrollment e join e.student s
+        where e.academicYear.id=:academicYearId and e.grade.id=:gradeId and e.status=:enrollmentStatus and e.enrollmentDate<=:endDate
+          and (:afterDate is null or s.modifiedAt>:afterDate or (s.modifiedAt=:afterDate and s.id>:afterId))
+        order by s.modifiedAt asc, s.id asc
+        """)
+    List<YearlyGradeCollectionAggregate> yearlyStudentsBefore(
+            @Param("academicYearId") Long academicYearId, @Param("gradeId") Long gradeId,
+            @Param("enrollmentStatus") EnrollmentStatus enrollmentStatus, @Param("invoiceStatus") InvoiceStatus invoiceStatus,
+            @Param("startDate") LocalDate startDate, @Param("endDate") LocalDate endDate,
+            @Param("startYear") Integer startYear, @Param("startMonth") Integer startMonth,
+            @Param("endYear") Integer endYear, @Param("endMonth") Integer endMonth,
+            @Param("afterDate") LocalDateTime afterDate, @Param("afterId") Long afterId, Pageable pageable);
+
+    @Query("""
+        select new com.discover.schoolfee.reporting.dto.MonthlyReportDtos$YearlyGradeTotals(
+            coalesce((select sum(i.netAmount) from com.discover.schoolfee.billing.domain.Invoice i where i.grade.id=:gradeId and i.academicYear.id=:academicYearId and i.status=:invoiceStatus and i.frequency=com.discover.schoolfee.school.domain.FeeFrequency.ONE_TIME and i.generationDate between :startDate and :endDate),0),
+            coalesce((select sum(i.netAmount) from com.discover.schoolfee.billing.domain.Invoice i where i.grade.id=:gradeId and i.academicYear.id=:academicYearId and i.status=:invoiceStatus and i.frequency=com.discover.schoolfee.school.domain.FeeFrequency.ANNUAL and i.generationDate between :startDate and :endDate),0),
+            coalesce((select sum(i.netAmount) from com.discover.schoolfee.billing.domain.Invoice i where i.grade.id=:gradeId and i.academicYear.id=:academicYearId and i.status=:invoiceStatus and i.frequency=com.discover.schoolfee.school.domain.FeeFrequency.HALF_YEARLY and i.generationDate between :startDate and :endDate),0),
+            coalesce((select sum(i.netAmount) from com.discover.schoolfee.billing.domain.Invoice i where i.grade.id=:gradeId and i.academicYear.id=:academicYearId and i.status=:invoiceStatus and i.frequency=com.discover.schoolfee.school.domain.FeeFrequency.QUARTERLY and i.generationDate between :startDate and :endDate),0),
+            coalesce((select sum(i.netAmount) from com.discover.schoolfee.billing.domain.Invoice i where i.grade.id=:gradeId and i.academicYear.id=:academicYearId and i.status=:invoiceStatus and i.frequency=com.discover.schoolfee.school.domain.FeeFrequency.MONTHLY and ((i.billingYear=:startYear and i.billingMonth>=:startMonth) or (i.billingYear=:endYear and i.billingMonth<=:endMonth))),0),
+            coalesce((select sum(p.amount) from com.discover.schoolfee.collection.domain.Payment p where p.student.id in (select e2.student.id from com.discover.schoolfee.school.domain.StudentEnrollment e2 where e2.academicYear.id=:academicYearId and e2.grade.id=:gradeId and e2.status=:enrollmentStatus and e2.enrollmentDate<=:endDate) and p.paymentDate between :startDate and :endDate),0))
+        from com.discover.schoolfee.school.domain.Grade g where g.id=:gradeId
+        """)
+    YearlyGradeTotals yearlyGradeTotals(
+            @Param("academicYearId") Long academicYearId, @Param("gradeId") Long gradeId,
+            @Param("enrollmentStatus") EnrollmentStatus enrollmentStatus, @Param("invoiceStatus") InvoiceStatus invoiceStatus,
+            @Param("startDate") LocalDate startDate, @Param("endDate") LocalDate endDate,
+            @Param("startYear") Integer startYear, @Param("startMonth") Integer startMonth,
+            @Param("endYear") Integer endYear, @Param("endMonth") Integer endMonth);
+
+
+    @Query("""
+        select case when count(s)>0 then true else false end
+        from com.discover.schoolfee.school.domain.StudentEnrollment e join e.student s
+        where e.academicYear.id=:academicYearId and e.grade.id=:gradeId and e.status=:enrollmentStatus and e.enrollmentDate<=:endDate
+          and (s.modifiedAt>:date or (s.modifiedAt=:date and s.id>:id))
+        """)
+    boolean existsNewerYearlyStudent(@Param("academicYearId") Long academicYearId, @Param("gradeId") Long gradeId,
+                                     @Param("enrollmentStatus") EnrollmentStatus enrollmentStatus, @Param("endDate") LocalDate endDate,
+                                     @Param("date") LocalDateTime date, @Param("id") Long id);
+
+    @Query("""
+        select case when count(s)>0 then true else false end
+        from com.discover.schoolfee.school.domain.StudentEnrollment e join e.student s
+        where e.academicYear.id=:academicYearId and e.grade.id=:gradeId and e.status=:enrollmentStatus and e.enrollmentDate<=:endDate
+          and (s.modifiedAt<:date or (s.modifiedAt=:date and s.id<:id))
+        """)
+    boolean existsOlderYearlyStudent(@Param("academicYearId") Long academicYearId, @Param("gradeId") Long gradeId,
+                                     @Param("enrollmentStatus") EnrollmentStatus enrollmentStatus, @Param("endDate") LocalDate endDate,
+                                     @Param("date") LocalDateTime date, @Param("id") Long id);
+
 }

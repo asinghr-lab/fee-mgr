@@ -129,7 +129,58 @@ public final class MonthlyReportDtos {
             String grade,
             Integer returnBillingMonth,
             String returnBefore,
-            String returnAfter) {}
+            String returnAfter,
+            String returnContext) {}
+
+
+    public record YearlyGradeCollectionAggregate(
+            Long studentId,
+            String admissionNumber,
+            String studentName,
+            BigDecimal oneTimeDue,
+            BigDecimal yearlyDue,
+            BigDecimal halfYearlyDue,
+            BigDecimal quarterlyDue,
+            BigDecimal monthlyDue,
+            BigDecimal collected,
+            LocalDateTime modifiedAt) {}
+
+    public record YearlyGradeCollectionRow(
+            Long studentId,
+            String admissionNumber,
+            String studentName,
+            BigDecimal oneTimeDue,
+            BigDecimal yearlyDue,
+            BigDecimal halfYearlyDue,
+            BigDecimal quarterlyDue,
+            BigDecimal monthlyDue,
+            BigDecimal totalDue,
+            BigDecimal collected,
+            BigDecimal outstanding,
+            LocalDateTime modifiedAt) {}
+
+    public record YearlyGradeTotals(
+            BigDecimal oneTimeDue,
+            BigDecimal yearlyDue,
+            BigDecimal halfYearlyDue,
+            BigDecimal quarterlyDue,
+            BigDecimal monthlyDue,
+            BigDecimal collected) {}
+
+    public record YearlyGradeCollectionReport(
+            Long academicYearId,
+            String academicYear,
+            Long gradeId,
+            String grade,
+            CursorPage<YearlyGradeCollectionRow> students,
+            BigDecimal totalOneTimeDue,
+            BigDecimal totalYearlyDue,
+            BigDecimal totalHalfYearlyDue,
+            BigDecimal totalQuarterlyDue,
+            BigDecimal totalMonthlyDue,
+            BigDecimal totalDue,
+            BigDecimal totalCollected,
+            BigDecimal totalOutstanding) {}
 
     public record CursorPage<T>(
             List<T> items,

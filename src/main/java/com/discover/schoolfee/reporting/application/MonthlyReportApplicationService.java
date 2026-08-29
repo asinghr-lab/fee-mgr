@@ -133,6 +133,12 @@ public class MonthlyReportApplicationService {
 
     public StudentCollectionReport studentReport(Long academicYearId, Long gradeId, Long studentId,
                                                  Integer returnBillingMonth, String returnBefore, String returnAfter) {
+        return studentReport(academicYearId, gradeId, studentId, returnBillingMonth, returnBefore, returnAfter, "MONTHLY");
+    }
+
+    public StudentCollectionReport studentReport(Long academicYearId, Long gradeId, Long studentId,
+                                                 Integer returnBillingMonth, String returnBefore, String returnAfter,
+                                                 String returnContext) {
         AcademicYear year = academicYear(academicYearId);
         if (studentId == null) throw new IllegalArgumentException("Student is required.");
         if (gradeId == null) throw new IllegalArgumentException("Grade is required.");
@@ -208,7 +214,8 @@ public class MonthlyReportApplicationService {
                 yearlyQuarterlyInvoices, yearlyQuarterlyDiscounts,
                 yearlyMonthlyInvoices, yearlyMonthlyDiscounts,
                 totalNet, totalCollected, totalOutstanding,
-                gradeId, gradeName, returnBillingMonth, returnBefore, returnAfter);
+                gradeId, gradeName, returnBillingMonth, returnBefore, returnAfter,
+                returnContext == null || returnContext.isBlank() ? "MONTHLY" : returnContext);
     }
 
     private StudentCollectionMonth emptyStudentCollectionMonth(int year, int month, String monthName) {
