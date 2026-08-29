@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{fragments/layout}">
+<head><title>Yearly Collection Report</title></head>
+<body>
+<div layout:fragment="content">
+    <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h2><i class="bi bi-calendar2-range"></i> Yearly Collection Report</h2>
+            <div th:if="${report != null}" class="text-muted">
+                <strong>School:</strong> <span th:text="${report.schoolName}"></span>
+            </div>
+        </div>
+        <a class="btn btn-outline-secondary" th:href="@{/ui/dashboard}">
+            <i class="bi bi-arrow-left"></i> Back
+        </a>
+    </div>
+
+    <form class="row g-3 mb-4" method="get" th:action="@{/ui/billing/yearly-reports}">
+        <div class="col-md-5">
+            <label class="form-label">Academic Year</label>
+            <select class="form-select" name="academicYearId" onchange="this.form.submit()">
+                <option th:each="y : ${years}"
+                        th:value="${y.id}"
+                        th:selected="${y.id == selectedAcademicYearId}"
+                        th:text="${y.name}"></option>
+            </select>
+        </div>
+    </form>
+
+    <div th:if="${report != null}" class="card shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover table-bordered table-sm mb-0 align-middle text-nowrap">
+                <thead class="table-light">
+                <tr>
+                    <th>Grade</th>
+                    <th class="text-end">OneTime Due</th>
+                    <th class="text-end">Yearly Due</th>
+                    <th class="text-end">Half-yearly</th>
+                    <th class="text-end">Quarterly</th>
+                    <th class="text-end">Monthly</th>
+                    <th class="text-end">Total-Due</th>
+                    <th class="text-end">Collected</th>
+                    <th class="text-end">Outstanding</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="r : ${report.grades}">
+                    <td>
+                        <a th:href="@{/ui/billing/yearly-reports/grades/{gradeId}(gradeId=${r.gradeId},academicYearId=${report.academicYearId})}"
+                           th:text="${r.grade}"></a>
+                    </td>
+                    <td class="text-end" th:text="${'₹ ' + #numbers.formatDecimal(r.oneTimeDue,1,2)}"></td>
+                    <td class="text-end" th:text="${'₹ ' + #numbers.formatDecimal(r.yearlyDue,1,2)}"></td>
+                    <td class="text-end" th:text="${'₹ ' + #numbers.formatDecimal(r.halfYearlyDue,1,2)}"></td>
+                    <td class="text-end" th:text="${'₹ ' + #numbers.formatDecimal(r.quarterlyDue,1,2)}"></td>
+                    <td class="text-end" th:text="${'₹ ' + #numbers.formatDecimal(r.monthlyDue,1,2)}"></td>
+                    <td class="text-end fw-semibold" th:text="${'₹ ' + #numbers.formatDecimal(r.totalDue,1,2)}"></td>
+                    <td class="text-end" th:text="${'₹ ' + #numbers.formatDecimal(r.collected,1,2)}"></td>
+                    <td class="text-end fw-semibold" th:text="${'₹ ' + #numbers.formatDecimal(r.outstanding,1,2)}"></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(report.grades)}">
+                    <td colspan="9" class="text-center text-muted py-4">No active grades found.</td>
+                </tr>
+                </tbody>
+                <tfoot class="table-light fw-bold">
+                <tr>
+                    <td>Total</td>
+                    <td class="text-end" th:text="${'₹ ' + #numbers.formatDecimal(report.totalOneTimeDue,1,2)}"></td>
+                    <td class="text-end" th:text="${'₹ ' + #numbers.formatDecimal(report.totalYearlyDue,1,2)}"></td>
+                    <td class="text-end" th:text="${'₹ ' + #numbers.formatDecimal(report.totalHalfYearlyDue,1,2)}"></td>
+                    <td class="text-end" th:text="${'₹ ' + #numbers.formatDecimal(report.totalQuarterlyDue,1,2)}"></td>
+                    <td class="text-end" th:text="${'₹ ' + #numbers.formatDecimal(report.totalMonthlyDue,1,2)}"></td>
+                    <td class="text-end" th:text="${'₹ ' + #numbers.formatDecimal(report.totalDue,1,2)}"></td>
+                    <td class="text-end" th:text="${'₹ ' + #numbers.formatDecimal(report.totalCollected,1,2)}"></td>
+                    <td class="text-end" th:text="${'₹ ' + #numbers.formatDecimal(report.totalOutstanding,1,2)}"></td>
+                </tr>
+                </tfoot>
+            </table>
+        </div>
+        <div class="card-footer text-muted small">
+            One-time, yearly, half-yearly and quarterly invoices are attributed by generation date within the selected academic year.
+            Monthly invoices are attributed by billing month within the selected academic year.
+            Cancelled invoices are excluded. Collected includes all payments received during the academic year, regardless of allocation.
+            Outstanding = Total-Due − Collected and may be negative.
+        </div>
+    </div>
+</div>
+</body>
+</html>

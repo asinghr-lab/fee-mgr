@@ -10,9 +10,9 @@ public class YearlyReportRestController {
     private final YearlyReportApplicationService service;
     public YearlyReportRestController(YearlyReportApplicationService service) { this.service = service; }
 
-    @GetMapping
-    public YearlyGradeCollectionReport report(@RequestParam Long academicYearId,
-                                               @RequestParam Long gradeId,
+    @GetMapping("/grades/{gradeId}")
+    public YearlyGradeCollectionReport report(@PathVariable Long gradeId,
+                                               @RequestParam Long academicYearId,
                                                @RequestParam(required = false) String before,
                                                @RequestParam(required = false) String after) {
         return service.gradeReport(academicYearId, gradeId, before, after);

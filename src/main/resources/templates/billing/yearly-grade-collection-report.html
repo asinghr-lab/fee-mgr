@@ -9,9 +9,9 @@
       <h2><i class="bi bi-calendar2-range"></i> Yearly Grade Collection Report</h2>
       <div th:if="${report != null}" class="text-muted"><strong>Grade:</strong> <span th:text="${report.grade}"></span> &nbsp;|&nbsp; <strong>Academic Year:</strong> <span th:text="${report.academicYear}"></span></div>
     </div>
-    <a class="btn btn-outline-secondary" th:href="@{/ui/dashboard}"><i class="bi bi-arrow-left"></i> Back</a>
+    <a class="btn btn-outline-secondary" th:href="@{/ui/billing/yearly-reports}"><i class="bi bi-arrow-left"></i> Back</a>
   </div>
-  <form class="row g-3 mb-4" method="get" th:action="@{/ui/billing/yearly-reports}">
+  <form class="row g-3 mb-4" method="get" th:action="@{/ui/billing/yearly-reports/grades/{gradeId}(gradeId=${selectedGradeId})}">
     <div class="col-md-4"><label class="form-label">Academic Year</label>
       <select class="form-select" name="academicYearId" onchange="this.form.submit()">
         <option th:each="y : ${years}" th:value="${y.id}" th:selected="${y.id == selectedAcademicYearId}" th:text="${y.name}"></option>
@@ -31,16 +31,7 @@
         </tr></thead>
         <tbody>
         <tr th:each="s : ${report.students.items}">
-			<td>
-			    <a th:href="@{/ui/billing/monthly-reports/students/{studentId}(
-			        studentId=${s.studentId},
-			        academicYearId=${report.academicYearId},
-			        gradeId=${report.gradeId},
-			        returnContext='YEARLY'
-			    )}"
-			       th:text="${s.studentName}">
-			    </a>
-			</td>
+          <td><a th:href="@{/ui/billing/monthly-reports/students/{studentId}(studentId=${s.studentId},academicYearId=${report.academicYearId},gradeId=${report.gradeId},returnContext='YEARLY')}" th:text="${s.studentName}"></a></td>
           <td class="text-end" th:text="${'₹ ' + #numbers.formatDecimal(s.oneTimeDue,1,2)}"></td>
           <td class="text-end" th:text="${'₹ ' + #numbers.formatDecimal(s.yearlyDue,1,2)}"></td>
           <td class="text-end" th:text="${'₹ ' + #numbers.formatDecimal(s.halfYearlyDue,1,2)}"></td>

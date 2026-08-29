@@ -576,3 +576,49 @@ Built on the immutable Phase 5 baseline.
 
 Calendar-Year YTD reporting is intentionally not included. Academic-Year reporting is the only YTD report in Phase 6.
 
+# Phase 7 — Yearly Grade Collection Report
+
+Built on the Phase 6 Student Collection frequency-report baseline.
+
+## Features
+- Billing sidebar menu: **Yearly Report**
+- Academic Year + Grade selectors
+- Yearly Grade Collection Report
+- Student-level totals by One-Time, Yearly, Half-Yearly, Quarterly and Monthly frequency
+- Total Due, Collected and Outstanding
+- Student links to the existing Student Collection Report
+- Student Collection Report Back button returns to Yearly Report when entered from Yearly Report
+- Timestamp/id cursor pagination
+- DTO-based web and REST endpoints
+- No fetch graphs and no multiple-bag fetching
+
+## Attribution rules
+- One-Time, Yearly, Half-Yearly and Quarterly invoices: generation date must fall within the selected academic year.
+- Monthly invoices: billing month must fall within the selected academic year.
+- Cancelled invoices are excluded.
+- Collected: all payments received during the selected academic year, regardless of allocation.
+- Outstanding: Total Due - Collected.
+
+
+# Yearly Collection Report
+
+Adds Billing -> Yearly Report as a grade-wise report for a selected Academic Year.
+
+## UI
+GET `/ui/billing/yearly-reports?academicYearId={id}`
+
+## REST
+GET `/api/billing/yearly-collection-reports?academicYearId={id}`
+
+Grade links navigate to the existing Yearly Grade Collection Report at:
+`/ui/billing/yearly-reports/grades/{gradeId}?academicYearId={id}`.
+
+## Rules
+- One-Time, Annual, Half-Yearly and Quarterly invoices use generation date within the academic year.
+- Monthly invoices use billing year/month within the academic year.
+- Cancelled invoices are excluded.
+- Collected is all payments received during the academic year for students enrolled in the grade, regardless of allocation.
+- Total-Due is the sum of all five frequency due columns.
+- Outstanding = Total-Due - Collected; negative values are retained.
+- School name comes from `school.name` in application.properties.
+- No fetch graphs or multiple-bag fetching are used.

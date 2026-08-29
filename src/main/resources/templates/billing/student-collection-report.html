@@ -13,7 +13,7 @@
                 <span class="ms-3"><strong>Grade:</strong> <span th:text="${report.grade}"></span></span>
                 <span class="ms-3"><strong>Academic Year:</strong> <span th:text="${report.academicYear}"></span></span></div>
         </div>
-        <a th:if="${report.returnContext == 'YEARLY'}" class="btn btn-outline-secondary" th:href="@{/ui/billing/yearly-reports(academicYearId=${report.academicYearId},gradeId=${report.gradeId},before=${report.returnBefore},after=${report.returnAfter})}"><i class="bi bi-arrow-left"></i> Back</a>
+        <a th:if="${report.returnContext == 'YEARLY'}" class="btn btn-outline-secondary" th:href="@{/ui/billing/yearly-reports/grades/{gradeId}(gradeId=${report.gradeId},academicYearId=${report.academicYearId},before=${report.returnBefore},after=${report.returnAfter})}"><i class="bi bi-arrow-left"></i> Back</a>
         <a th:if="${report.returnContext != 'YEARLY'}" class="btn btn-outline-secondary" th:href="@{/ui/billing/monthly-reports/grades/{gradeId}(gradeId=${report.gradeId},academicYearId=${report.academicYearId},billingMonth=${report.returnBillingMonth},before=${report.returnBefore},after=${report.returnAfter})}"><i class="bi bi-arrow-left"></i> Back</a>
     </div>
     <div class="card shadow-sm">
